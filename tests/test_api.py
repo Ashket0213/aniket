@@ -124,7 +124,7 @@ def test_evaluation_data_and_document_error_handling(client):
 
     bad_upload = client.post(
         "/documents/analyze",
-        files={"file": ("notes.exe", b"hello", "application/octet-stream")},
+        files={"file": ("unsupported.exe", b"MZhello", "application/octet-stream")},
     )
     assert bad_upload.status_code == 400
 

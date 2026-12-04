@@ -1,10 +1,12 @@
 # backend/security.py
 """
-Security, rate limiting, and privacy utilities for LawBot 2.0 Document Analysis.
+Security, authorization, rate limiting, and privacy utilities for LawBot 2.0
+Document Analysis and Lawyer Connect modules.
 """
 
 from __future__ import annotations
 
+import hmac
 import os
 import re
 import time
@@ -12,14 +14,15 @@ from collections import defaultdict, deque
 from pathlib import Path
 from threading import Lock
 
-from fastapi import HTTPException, Request
+from fastapi import Header, HTTPException, Request
 
 PRIVACY_NOTICE = (
     "Privacy & AI Processing Notice: Uploaded documents are validated in temporary "
     "storage that is deleted immediately after text extraction. Raw uploaded files "
     "are not permanently stored on disk. Extracted text segments and analysis results "
     "may be sent to your configured AI provider (Google Gemini or OpenAI) only when an "
-    "API key is configured, and are never used to train LawBot models."
+    "API key is configured, and are never used to train LawBot models. Consultation "
+    "details are shared with the selected advocate only after your explicit consent."
 )
 
 
@@ -30,6 +33,39 @@ def sanitize_filename(filename: str | None) -> str:
     base = Path(filename).name
     cleaned = re.sub(r"[^A-Za-z0-9._ -]+", "_", base).strip(" .")
     return cleaned[:160] or "document"
+
+
+def get_configured_admin_token() -> str:
+    """Return configured LAWYER_ADMIN_TOKEN dynamically from environment."""
+    return os.getenv("LAWYER_ADMIN_TOKEN", "").strip()
+
+
+def require_admin_auth(
+    x_admin_token: str | None = Header(default=None, alias="X-Admin-Token"),
+    authorization: str | None = Header(default=None, alias="Authorization"),
+) -> str:
+    """
+    Require a valid administrator token for protected lawyer/consultation admin endpoints.
+    Fails closed if LAWYER_ADMIN_TOKEN is unset.
+    """
+    expected = get_configured_admin_token()
+    if not expected:
+        raise HTTPException(
+            status_code=503,
+            detail="Administrator authentication is not configured (set LAWYER_ADMIN_TOKEN).",
+        )
+
+    provided = (x_admin_token or "").strip()
+    if not provided and authorization and authorization.lower().startswith("bearer "):
+        provided = authorization[7:].strip()
+
+    if not provided or not hmac.compare_digest(provided, expected):
+        raise HTTPException(
+            status_code=401,
+            detail="Unauthorized: valid administrator token required.",
+        )
+
+    return "admin"
 
 
 class SlidingWindowRateLimiter:

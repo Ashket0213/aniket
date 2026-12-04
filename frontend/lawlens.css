@@ -1977,6 +1977,35 @@ textarea {
   white-space: nowrap !important;
 }
 
+/* Native <dialog> modals */
+dialog.law-dialog {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  background: var(--card-bg);
+  color: var(--text);
+  padding: 0;
+  width: min(720px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  margin: auto;
+}
+
+dialog.law-dialog.law-dialog-wide {
+  width: min(960px, calc(100vw - 2rem));
+}
+
+dialog.law-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.law-dialog::backdrop {
+  background: rgba(16, 25, 45, 0.55);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
 /* Accessible post-interaction validation */
 :is(:user-invalid, .user-invalid-fallback) {
   border-color: var(--danger) !important;
@@ -2202,6 +2231,20 @@ details.law-accordion > summary:hover {
   .compare-diff-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Recommendation Score Bar */
+.match-score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-border);
 }
 
 .intake-chip-row {

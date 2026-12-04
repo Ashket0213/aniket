@@ -1,29 +1,134 @@
 # backend/database.py
 """
-SQLite database setup and seed data for LawBot 2.0.
-Handles lawyers and consultation_requests tables.
+SQLite database setup, backward-compatible migrations, and connection helpers
+for LawBot 2.0 (Document Intelligence + Dynamic Lawyer Connect).
 """
+
+from __future__ import annotations
 
 import sqlite3
 from pathlib import Path
 
 DB_PATH = Path(__file__).resolve().parent / "lawbot.db"
 
+VERIFICATION_STATUSES = (
+    "Pending Verification",
+    "Verified",
+    "Rejected",
+    "Needs Reverification",
+)
+
+CONSULTATION_STATUSES = (
+    "Pending",
+    "Accepted",
+    "Rejected",
+    "Completed",
+    "Cancelled",
+)
+
 
 def get_db() -> sqlite3.Connection:
-    """Get a database connection with row factory."""
+    """Get a database connection with row factory and foreign keys enabled."""
     conn = sqlite3.connect(str(DB_PATH))
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA foreign_keys=ON")
     return conn
 
 
-def init_db():
-    """Create tables and seed data if they don't exist."""
+def _table_columns(conn: sqlite3.Connection, table_name: str) -> set[str]:
+    rows = conn.execute(f"PRAGMA table_info({table_name})").fetchall()
+    return {row["name"] for row in rows}
+
+
+def _ensure_column(
+    conn: sqlite3.Connection,
+    table_name: str,
+    column_name: str,
+    column_def: str,
+) -> None:
+    if column_name not in _table_columns(conn, table_name):
+        conn.execute(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_def}")
+
+
+def _migrate_lawyers_table(conn: sqlite3.Connection) -> None:
+    """Add Phase 3 verification, provenance, and structured profile columns safely."""
+    migrations = [
+        ("designation", "TEXT NOT NULL DEFAULT 'Advocate'"),
+        ("practice_areas", "TEXT NOT NULL DEFAULT ''"),
+        ("city", "TEXT NOT NULL DEFAULT ''"),
+        ("state", "TEXT NOT NULL DEFAULT ''"),
+        ("law_firm", "TEXT NOT NULL DEFAULT ''"),
+        ("qualifications", "TEXT NOT NULL DEFAULT ''"),
+        ("consultation_modes", "TEXT NOT NULL DEFAULT ''"),
+        ("public_contact", "TEXT NOT NULL DEFAULT ''"),
+        ("profile_url", "TEXT NOT NULL DEFAULT ''"),
+        ("data_source", "TEXT NOT NULL DEFAULT 'legacy_seed'"),
+        ("verification_status", "TEXT NOT NULL DEFAULT 'Pending Verification'"),
+        ("verification_date", "TEXT"),
+        ("verified_by", "TEXT"),
+        ("last_updated", "TEXT"),
+        ("consultation_fee", "TEXT"),
+        ("photo_url", "TEXT"),
+        ("is_verified_experience", "INTEGER NOT NULL DEFAULT 0"),
+        ("availability_notes", "TEXT NOT NULL DEFAULT ''"),
+        ("source_provenance_json", "TEXT NOT NULL DEFAULT '{}'"),
+        ("conflict_flags_json", "TEXT NOT NULL DEFAULT '[]'"),
+    ]
+    for col, col_def in migrations:
+        _ensure_column(conn, "lawyers", col, col_def)
+
+    # Populate city/state/practice_areas/public_contact from legacy columns only where empty
+    rows = conn.execute(
+        "SELECT id, specialization, location, contact, data_source, verification_status, "
+        "city, state, practice_areas, public_contact FROM lawyers"
+    ).fetchall()
+    for row in rows:
+        updates: dict[str, object] = {}
+        if not row["practice_areas"] and row["specialization"]:
+            updates["practice_areas"] = row["specialization"]
+        if not row["city"] and row["location"]:
+            parts = [p.strip() for p in str(row["location"]).split(",") if p.strip()]
+            if parts:
+                updates["city"] = parts[0]
+            if len(parts) > 1:
+                updates["state"] = parts[1]
+        if not row["public_contact"] and row["contact"]:
+            updates["public_contact"] = row["contact"]
+        if not row["verification_status"]:
+            updates["verification_status"] = "Pending Verification"
+        if updates:
+            set_clause = ", ".join(f"{k} = ?" for k in updates)
+            conn.execute(
+                f"UPDATE lawyers SET {set_clause} WHERE id = ?",
+                (*updates.values(), row["id"]),
+            )
+
+
+def _migrate_consultations_table(conn: sqlite3.Connection) -> None:
+    """Add case summary, consent, mode, and status tracking columns safely."""
+    migrations = [
+        ("consultation_mode", "TEXT NOT NULL DEFAULT ''"),
+        ("case_summary_json", "TEXT NOT NULL DEFAULT '{}'"),
+        ("consent_given", "INTEGER NOT NULL DEFAULT 0"),
+        ("consent_timestamp", "TEXT"),
+        ("user_email", "TEXT NOT NULL DEFAULT ''"),
+        ("user_phone", "TEXT NOT NULL DEFAULT ''"),
+        ("urgency", "TEXT NOT NULL DEFAULT 'Normal'"),
+        ("admin_notes", "TEXT NOT NULL DEFAULT ''"),
+        ("updated_at", "TEXT"),
+        ("duplicate_hash", "TEXT NOT NULL DEFAULT ''"),
+    ]
+    for col, col_def in migrations:
+        _ensure_column(conn, "consultation_requests", col, col_def)
+
+
+def init_db() -> None:
+    """Create tables and apply backward-compatible migrations without dropping existing data."""
     conn = get_db()
     cursor = conn.cursor()
 
-    # Create lawyers table
+    # Core lawyers table (preserves existing schema + extended columns)
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS lawyers (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -31,14 +136,14 @@ def init_db():
             specialization TEXT NOT NULL,
             location TEXT NOT NULL,
             languages TEXT NOT NULL,
-            experience_years INTEGER NOT NULL,
-            profile TEXT NOT NULL,
-            contact TEXT NOT NULL,
-            availability TEXT NOT NULL DEFAULT 'Available'
+            experience_years INTEGER NOT NULL DEFAULT 0,
+            profile TEXT NOT NULL DEFAULT '',
+            contact TEXT NOT NULL DEFAULT '',
+            availability TEXT NOT NULL DEFAULT 'Not specified'
         )
     """)
 
-    # Create consultation_requests table
+    # Consultation requests table
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS consultation_requests (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -89,172 +194,74 @@ def init_db():
         )
     """)
 
-    # Seed lawyers if table is empty
-    cursor.execute("SELECT COUNT(*) FROM lawyers")
-    count = cursor.fetchone()[0]
-
-    if count == 0:
-        seed_lawyers = [
-            (
-                "Adv. Rajesh Sharma",
-                "Criminal Law",
-                "Mumbai, Maharashtra",
-                "Hindi, English, Marathi",
-                18,
-                "Senior criminal lawyer specializing in criminal trials, bail matters, "
-                "white-collar crimes, and FIR quashing. Has represented clients in the "
-                "Bombay High Court and various Sessions Courts across Maharashtra. Known "
-                "for his thorough case preparation and persuasive courtroom arguments.",
-                "+91 98231 44567",
-                "Available",
-            ),
-            (
-                "Adv. Priya Mehta",
-                "Family Law",
-                "Ahmedabad, Gujarat",
-                "Hindi, English, Gujarati",
-                12,
-                "Experienced family law practitioner handling divorce cases, child custody "
-                "disputes, domestic violence matters, and matrimonial mediation. Advocates "
-                "for amicable resolution and has a strong track record in negotiated settlements.",
-                "+91 90995 88772",
-                "Available",
-            ),
-            (
-                "Adv. Arjun Verma",
-                "Cyber Law",
-                "Bengaluru, Karnataka",
-                "Hindi, English, Kannada",
-                9,
-                "Technology law specialist handling cyber fraud, online harassment, hacking "
-                "disputes, data protection cases, and IT Act matters. Formerly worked with "
-                "a leading tech company's legal team before starting independent practice.",
-                "+91 97455 22110",
-                "Available",
-            ),
-            (
-                "Adv. Neha Kulkarni",
-                "Corporate Law",
-                "Pune, Maharashtra",
-                "Hindi, English, Marathi",
-                14,
-                "Corporate law expert specializing in business contracts, mergers and "
-                "acquisitions, startup compliance, SEBI regulations, and corporate governance. "
-                "Has advised over 50 startups on incorporation and compliance matters.",
-                "+91 88067 43012",
-                "Available",
-            ),
-            (
-                "Adv. Sandeep Reddy",
-                "Property Law",
-                "Hyderabad, Telangana",
-                "Hindi, English, Telugu",
-                11,
-                "Property and real estate law specialist handling property disputes, title "
-                "verification, registration matters, RERA compliance, and land acquisition "
-                "cases. Extensive experience with revenue court proceedings.",
-                "+91 99895 11234",
-                "Available",
-            ),
-            (
-                "Adv. Kavitha Nair",
-                "Constitutional Law",
-                "Thiruvananthapuram, Kerala",
-                "Hindi, English, Malayalam",
-                20,
-                "Constitutional law expert with two decades of experience in fundamental "
-                "rights litigation, PIL matters, and administrative law. Has appeared before "
-                "the Kerala High Court in several landmark cases.",
-                "+91 94470 33891",
-                "Available",
-            ),
-            (
-                "Adv. Mohit Gupta",
-                "Labour Law",
-                "Delhi, NCR",
-                "Hindi, English, Punjabi",
-                15,
-                "Labour and employment law specialist handling industrial disputes, wrongful "
-                "termination cases, workplace harassment claims, and compliance with labour "
-                "codes. Represents both employers and employees.",
-                "+91 98110 67234",
-                "Available",
-            ),
-            (
-                "Adv. Deepa Iyer",
-                "Consumer Law",
-                "Chennai, Tamil Nadu",
-                "Hindi, English, Tamil",
-                8,
-                "Consumer rights advocate specializing in consumer complaints, product "
-                "liability, unfair trade practices, and e-commerce disputes. Has successfully "
-                "handled cases before District, State, and National Consumer Forums.",
-                "+91 98410 55678",
-                "Available",
-            ),
-            (
-                "Adv. Vikram Singh",
-                "Criminal Law",
-                "Jaipur, Rajasthan",
-                "Hindi, English, Rajasthani",
-                22,
-                "Veteran criminal defense lawyer with over two decades of experience in "
-                "serious criminal matters including murder trials, NDPS cases, and economic "
-                "offences. Known for meticulous cross-examination skills.",
-                "+91 94140 78901",
-                "Available",
-            ),
-            (
-                "Adv. Ananya Das",
-                "Intellectual Property Law",
-                "Kolkata, West Bengal",
-                "Hindi, English, Bengali",
-                10,
-                "IP law specialist handling trademark registration, patent filing, copyright "
-                "disputes, and trade secret protection. Works with creative professionals, "
-                "tech companies, and pharmaceutical firms on IP strategy.",
-                "+91 98300 44567",
-                "Available",
-            ),
-            (
-                "Adv. Rahul Joshi",
-                "Tax Law",
-                "Pune, Maharashtra",
-                "Hindi, English, Marathi",
-                16,
-                "Tax law expert specializing in income tax disputes, GST compliance, tax "
-                "planning, and representation before Income Tax Appellate Tribunal. Formerly "
-                "worked with a Big Four accounting firm.",
-                "+91 90280 33456",
-                "Busy",
-            ),
-            (
-                "Adv. Shalini Verma",
-                "Family Law",
-                "Delhi, NCR",
-                "Hindi, English, Urdu",
-                13,
-                "Family law practitioner focusing on matrimonial disputes, maintenance claims, "
-                "domestic violence cases, and child welfare matters. Active member of the "
-                "Delhi Mediation Centre for family dispute resolution.",
-                "+91 98710 22345",
-                "Available",
-            ),
-        ]
-
-        cursor.executemany(
-            """
-            INSERT INTO lawyers (name, specialization, location, languages,
-                                 experience_years, profile, contact, availability)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            seed_lawyers,
+    # External lawyer source registry
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS lawyer_sources (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            source_name TEXT NOT NULL UNIQUE,
+            source_type TEXT NOT NULL,
+            base_url TEXT NOT NULL,
+            api_available INTEGER NOT NULL DEFAULT 0,
+            terms_checked INTEGER NOT NULL DEFAULT 1,
+            robots_allowed INTEGER NOT NULL DEFAULT 0,
+            attribution TEXT NOT NULL DEFAULT '',
+            access_notes TEXT NOT NULL DEFAULT '',
+            last_inspected_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            last_synced_at TIMESTAMP,
+            status TEXT NOT NULL DEFAULT 'inspected'
         )
-        print(f"[database] Seeded {len(seed_lawyers)} lawyers.")
+    """)
+
+    # Verification audit log
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS lawyer_verification_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            lawyer_id INTEGER NOT NULL,
+            previous_status TEXT,
+            new_status TEXT NOT NULL,
+            changed_by TEXT NOT NULL,
+            reason TEXT NOT NULL DEFAULT '',
+            source_url TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (lawyer_id) REFERENCES lawyers(id) ON DELETE CASCADE
+        )
+    """)
+
+    # Explicit maintained lawyer availability slots
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS lawyer_availability (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            lawyer_id INTEGER NOT NULL,
+            day_of_week TEXT NOT NULL,
+            start_time TEXT NOT NULL,
+            end_time TEXT NOT NULL,
+            timezone TEXT NOT NULL DEFAULT 'IST',
+            consultation_mode TEXT NOT NULL DEFAULT 'Video',
+            is_active INTEGER NOT NULL DEFAULT 1,
+            notes TEXT NOT NULL DEFAULT '',
+            FOREIGN KEY (lawyer_id) REFERENCES lawyers(id) ON DELETE CASCADE
+        )
+    """)
+
+    # Consultation notification audit trail
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS consultation_notifications (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            consultation_id INTEGER NOT NULL,
+            channel TEXT NOT NULL,
+            recipient TEXT NOT NULL,
+            payload_json TEXT NOT NULL DEFAULT '{}',
+            delivery_status TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (consultation_id) REFERENCES consultation_requests(id) ON DELETE CASCADE
+        )
+    """)
+
+    _migrate_lawyers_table(conn)
+    _migrate_consultations_table(conn)
 
     conn.commit()
     conn.close()
-    print(f"[database] Database ready at: {DB_PATH}")
 
 
 def dict_from_row(row: sqlite3.Row) -> dict:

@@ -104,7 +104,7 @@ The fine-tuned weights (`model.safetensors` or `pytorch_model.bin`) are **not** 
 | --- | --- | --- |
 | `GEMINI_API_KEY` | – | Gemini key for RAG explanations and PDF analysis |
 | `OPENAI_API_KEY` | – | OpenAI key (used when Gemini key is absent) |
-| `LLM_MODEL` | `gemini-2.0-flash` | LLM model name |
+| `LLM_MODEL` | `gemini-3.5-flash-lite` | LLM model name |
 | `LEGALBERT_MODEL_PATH` | repo root | Directory containing fine-tuned LegalBERT weights |
 | `EMBEDDING_MODEL` | – | Optional Hugging Face / local SentenceTransformer override |
 | `EMBEDDING_DEVICE` | `auto` | Execution device (`auto`, `cpu`, `mps`, `cuda`) |

@@ -1,0 +1,2108 @@
+[
+  {
+    "id": "eval_001",
+    "query": "Explain IPC Section 420.",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_420"
+    ],
+    "expected_section_numbers": [
+      "420"
+    ],
+    "relevance_labels": {
+      "IPC_420": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_002",
+    "query": "What is the punishment under IPC Section 302?",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_302"
+    ],
+    "expected_section_numbers": [
+      "302"
+    ],
+    "relevance_labels": {
+      "IPC_302": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_003",
+    "query": "Explain IPC Section 304A causing death by negligence.",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_304A"
+    ],
+    "expected_section_numbers": [
+      "304A"
+    ],
+    "relevance_labels": {
+      "IPC_304A": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_004",
+    "query": "What does IPC Section 498A say about cruelty by husband or relatives?",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_498A"
+    ],
+    "expected_section_numbers": [
+      "498A"
+    ],
+    "relevance_labels": {
+      "IPC_498A": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_005",
+    "query": "Explain IPC Section 379 punishment for theft.",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_379"
+    ],
+    "expected_section_numbers": [
+      "379"
+    ],
+    "relevance_labels": {
+      "IPC_379": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_006",
+    "query": "What is criminal breach of trust under IPC Section 406?",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_406"
+    ],
+    "expected_section_numbers": [
+      "406"
+    ],
+    "relevance_labels": {
+      "IPC_406": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_007",
+    "query": "Explain IPC Section 409 for breach of trust by a banker or public servant.",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_409"
+    ],
+    "expected_section_numbers": [
+      "409"
+    ],
+    "relevance_labels": {
+      "IPC_409": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_008",
+    "query": "What constitutes criminal intimidation under IPC Section 506?",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_506"
+    ],
+    "expected_section_numbers": [
+      "506"
+    ],
+    "relevance_labels": {
+      "IPC_506": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_009",
+    "query": "Explain IPC Section 354 assault to outrage modesty of a woman.",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_354"
+    ],
+    "expected_section_numbers": [
+      "354"
+    ],
+    "relevance_labels": {
+      "IPC_354": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_010",
+    "query": "What is sexual harassment under IPC Section 354A?",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_354A"
+    ],
+    "expected_section_numbers": [
+      "354A"
+    ],
+    "relevance_labels": {
+      "IPC_354A": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_011",
+    "query": "Explain IPC Section 307 attempt to murder.",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_307"
+    ],
+    "expected_section_numbers": [
+      "307"
+    ],
+    "relevance_labels": {
+      "IPC_307": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_012",
+    "query": "What is culpable homicide not amounting to murder under IPC Section 304?",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_304"
+    ],
+    "expected_section_numbers": [
+      "304"
+    ],
+    "relevance_labels": {
+      "IPC_304": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_013",
+    "query": "Explain IPC Section 323 voluntarily causing hurt.",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_323"
+    ],
+    "expected_section_numbers": [
+      "323"
+    ],
+    "relevance_labels": {
+      "IPC_323": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_014",
+    "query": "What is IPC Section 326 grievous hurt by dangerous weapon?",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_326"
+    ],
+    "expected_section_numbers": [
+      "326"
+    ],
+    "relevance_labels": {
+      "IPC_326": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_015",
+    "query": "Explain IPC Section 411 receiving stolen property.",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_411"
+    ],
+    "expected_section_numbers": [
+      "411"
+    ],
+    "relevance_labels": {
+      "IPC_411": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_016",
+    "query": "What does IPC Section 509 cover regarding insulting modesty of a woman?",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_509"
+    ],
+    "expected_section_numbers": [
+      "509"
+    ],
+    "relevance_labels": {
+      "IPC_509": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_017",
+    "query": "Explain IPC Section 390 definition of robbery.",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_390"
+    ],
+    "expected_section_numbers": [
+      "390"
+    ],
+    "relevance_labels": {
+      "IPC_390": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_018",
+    "query": "What is the punishment for dacoity under IPC Section 395?",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_395"
+    ],
+    "expected_section_numbers": [
+      "395"
+    ],
+    "relevance_labels": {
+      "IPC_395": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_019",
+    "query": "Explain IPC Section 447 criminal trespass.",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_447"
+    ],
+    "expected_section_numbers": [
+      "447"
+    ],
+    "relevance_labels": {
+      "IPC_447": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_020",
+    "query": "What is wrongful restraint under IPC Section 339 and Section 341?",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_339",
+      "IPC_341"
+    ],
+    "expected_section_numbers": [
+      "339",
+      "341"
+    ],
+    "relevance_labels": {
+      "IPC_339": 2,
+      "IPC_341": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_021",
+    "query": "For an offence committed in 2022, does IPC Section 420 still apply?",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_420"
+    ],
+    "expected_section_numbers": [
+      "420"
+    ],
+    "relevance_labels": {
+      "IPC_420": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_022",
+    "query": "Explain IPC Section 380 theft in a dwelling house.",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_380"
+    ],
+    "expected_section_numbers": [
+      "380"
+    ],
+    "relevance_labels": {
+      "IPC_380": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_023",
+    "query": "What is dishonest misappropriation of property under IPC Section 403?",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_403"
+    ],
+    "expected_section_numbers": [
+      "403"
+    ],
+    "relevance_labels": {
+      "IPC_403": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_024",
+    "query": "Explain IPC Section 124A sedition law.",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_124A"
+    ],
+    "expected_section_numbers": [
+      "124A"
+    ],
+    "relevance_labels": {
+      "IPC_124A": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_025",
+    "query": "What is human trafficking under IPC Section 370?",
+    "category": "ipc_query",
+    "act": "IPC",
+    "expected_provisions": [
+      "IPC_370"
+    ],
+    "expected_section_numbers": [
+      "370"
+    ],
+    "relevance_labels": {
+      "IPC_370": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_026",
+    "query": "Explain BNS Section 318 cheating.",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_318"
+    ],
+    "expected_section_numbers": [
+      "318"
+    ],
+    "relevance_labels": {
+      "BNS_318": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_027",
+    "query": "What is the punishment for murder under BNS Section 103?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_103"
+    ],
+    "expected_section_numbers": [
+      "103"
+    ],
+    "relevance_labels": {
+      "BNS_103": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_028",
+    "query": "Explain BNS Section 106 causing death by negligence and hit-and-run.",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_106"
+    ],
+    "expected_section_numbers": [
+      "106"
+    ],
+    "relevance_labels": {
+      "BNS_106": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_029",
+    "query": "What is snatching under BNS Section 304?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_304"
+    ],
+    "expected_section_numbers": [
+      "304"
+    ],
+    "relevance_labels": {
+      "BNS_304": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_030",
+    "query": "Explain BNS Section 111 organised crime.",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_111"
+    ],
+    "expected_section_numbers": [
+      "111"
+    ],
+    "relevance_labels": {
+      "BNS_111": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_031",
+    "query": "What does BNS Section 113 define as a terrorist act?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_113"
+    ],
+    "expected_section_numbers": [
+      "113"
+    ],
+    "relevance_labels": {
+      "BNS_113": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_032",
+    "query": "Explain BNS Section 152 act endangering sovereignty, unity and integrity of India.",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_152"
+    ],
+    "expected_section_numbers": [
+      "152"
+    ],
+    "relevance_labels": {
+      "BNS_152": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_033",
+    "query": "What is BNS Section 358 repeal and savings regarding the Indian Penal Code?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_358"
+    ],
+    "expected_section_numbers": [
+      "358"
+    ],
+    "relevance_labels": {
+      "BNS_358": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_034",
+    "query": "Explain BNS Section 303 theft and community service for petty theft.",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_303"
+    ],
+    "expected_section_numbers": [
+      "303"
+    ],
+    "relevance_labels": {
+      "BNS_303": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_035",
+    "query": "What is criminal breach of trust under BNS Section 316?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_316"
+    ],
+    "expected_section_numbers": [
+      "316"
+    ],
+    "relevance_labels": {
+      "BNS_316": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_036",
+    "query": "Explain BNS Section 85 cruelty by husband or relatives and Section 86 definition.",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_85",
+      "BNS_86"
+    ],
+    "expected_section_numbers": [
+      "85",
+      "86"
+    ],
+    "relevance_labels": {
+      "BNS_85": 2,
+      "BNS_86": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_037",
+    "query": "What is BNS Section 69 sexual intercourse by employing deceitful means?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_69"
+    ],
+    "expected_section_numbers": [
+      "69"
+    ],
+    "relevance_labels": {
+      "BNS_69": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_038",
+    "query": "Explain BNS Section 4 types of punishments including community service.",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_4"
+    ],
+    "expected_section_numbers": [
+      "4"
+    ],
+    "relevance_labels": {
+      "BNS_4": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_039",
+    "query": "What is mob lynching or group murder punishment under BNS 2023?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_103"
+    ],
+    "expected_section_numbers": [
+      "103"
+    ],
+    "relevance_labels": {
+      "BNS_103": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_040",
+    "query": "Which BNS section covers rash driving or riding on a public way?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_281"
+    ],
+    "expected_section_numbers": [
+      "281"
+    ],
+    "relevance_labels": {
+      "BNS_281": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_041",
+    "query": "What is the punishment for abetment of suicide under BNS?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_108"
+    ],
+    "expected_section_numbers": [
+      "108"
+    ],
+    "relevance_labels": {
+      "BNS_108": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_042",
+    "query": "Which BNS section punishes dowry death?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_80"
+    ],
+    "expected_section_numbers": [
+      "80"
+    ],
+    "relevance_labels": {
+      "BNS_80": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_043",
+    "query": "What does BNS Section 356 say about defamation and community service?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_356"
+    ],
+    "expected_section_numbers": [
+      "356"
+    ],
+    "relevance_labels": {
+      "BNS_356": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_044",
+    "query": "Explain BNS Section 336 on forgery.",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_336"
+    ],
+    "expected_section_numbers": [
+      "336"
+    ],
+    "relevance_labels": {
+      "BNS_336": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_045",
+    "query": "What is BNS Section 351 criminal intimidation?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_351"
+    ],
+    "expected_section_numbers": [
+      "351"
+    ],
+    "relevance_labels": {
+      "BNS_351": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_046",
+    "query": "Which BNS section covers theft in a dwelling house or means of transportation?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_305"
+    ],
+    "expected_section_numbers": [
+      "305"
+    ],
+    "relevance_labels": {
+      "BNS_305": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_047",
+    "query": "What is the BNS provision for voluntarily causing hurt by dangerous weapons?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_118"
+    ],
+    "expected_section_numbers": [
+      "118"
+    ],
+    "relevance_labels": {
+      "BNS_118": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_048",
+    "query": "Explain BNS Section 74 assault on a woman with intent to outrage her modesty.",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_74"
+    ],
+    "expected_section_numbers": [
+      "74"
+    ],
+    "relevance_labels": {
+      "BNS_74": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_049",
+    "query": "What is BNS Section 75 on sexual harassment?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_75"
+    ],
+    "expected_section_numbers": [
+      "75"
+    ],
+    "relevance_labels": {
+      "BNS_75": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_050",
+    "query": "Which BNS section covers stalking?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_78"
+    ],
+    "expected_section_numbers": [
+      "78"
+    ],
+    "relevance_labels": {
+      "BNS_78": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_051",
+    "query": "What is voyeurism under BNS 2023?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_77"
+    ],
+    "expected_section_numbers": [
+      "77"
+    ],
+    "relevance_labels": {
+      "BNS_77": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_052",
+    "query": "Which BNS section deals with extortion?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_308"
+    ],
+    "expected_section_numbers": [
+      "308"
+    ],
+    "relevance_labels": {
+      "BNS_308": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_053",
+    "query": "Explain BNS Section 112 petty organised crime.",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_112"
+    ],
+    "expected_section_numbers": [
+      "112"
+    ],
+    "relevance_labels": {
+      "BNS_112": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_054",
+    "query": "What is the age of criminal responsibility for a child under BNS Section 20?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_20",
+      "BNS_21"
+    ],
+    "expected_section_numbers": [
+      "20",
+      "21"
+    ],
+    "relevance_labels": {
+      "BNS_20": 2,
+      "BNS_21": 1
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_055",
+    "query": "Which BNS section deals with cyber-relevant false information or statements conducing to public mischief?",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_353"
+    ],
+    "expected_section_numbers": [
+      "353"
+    ],
+    "relevance_labels": {
+      "BNS_353": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_056",
+    "query": "What is the BNS equivalent of IPC Section 420?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "IPC_420",
+      "BNS_318"
+    ],
+    "expected_section_numbers": [
+      "420",
+      "318"
+    ],
+    "relevance_labels": {
+      "IPC_420": 2,
+      "BNS_318": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_057",
+    "query": "What is the BNS equivalent of IPC Section 302?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "IPC_302",
+      "BNS_103"
+    ],
+    "expected_section_numbers": [
+      "302",
+      "103"
+    ],
+    "relevance_labels": {
+      "IPC_302": 2,
+      "BNS_103": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_058",
+    "query": "Which BNS section corresponds to IPC Section 304A?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "IPC_304A",
+      "BNS_106"
+    ],
+    "expected_section_numbers": [
+      "304A",
+      "106"
+    ],
+    "relevance_labels": {
+      "IPC_304A": 2,
+      "BNS_106": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_059",
+    "query": "What replaced IPC Section 498A in Bharatiya Nyaya Sanhita?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "IPC_498A",
+      "BNS_85",
+      "BNS_86"
+    ],
+    "expected_section_numbers": [
+      "498A",
+      "85",
+      "86"
+    ],
+    "relevance_labels": {
+      "IPC_498A": 2,
+      "BNS_85": 2,
+      "BNS_86": 1
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_060",
+    "query": "What is the BNS mapping for IPC Section 379 theft?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "IPC_379",
+      "BNS_303"
+    ],
+    "expected_section_numbers": [
+      "379",
+      "303"
+    ],
+    "relevance_labels": {
+      "IPC_379": 2,
+      "BNS_303": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_061",
+    "query": "Which BNS section corresponds to IPC Section 406 criminal breach of trust?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "IPC_406",
+      "BNS_316"
+    ],
+    "expected_section_numbers": [
+      "406",
+      "316"
+    ],
+    "relevance_labels": {
+      "IPC_406": 2,
+      "BNS_316": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_062",
+    "query": "What is the BNS equivalent of IPC Section 307 attempt to murder?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "IPC_307",
+      "BNS_109"
+    ],
+    "expected_section_numbers": [
+      "307",
+      "109"
+    ],
+    "relevance_labels": {
+      "IPC_307": 2,
+      "BNS_109": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_063",
+    "query": "Which BNS section replaces IPC Section 506?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "IPC_506",
+      "BNS_351"
+    ],
+    "expected_section_numbers": [
+      "506",
+      "351"
+    ],
+    "relevance_labels": {
+      "IPC_506": 2,
+      "BNS_351": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_064",
+    "query": "What is the BNS equivalent of IPC Section 354?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "IPC_354",
+      "BNS_74"
+    ],
+    "expected_section_numbers": [
+      "354",
+      "74"
+    ],
+    "relevance_labels": {
+      "IPC_354": 2,
+      "BNS_74": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_065",
+    "query": "What happened to IPC Section 124A sedition in BNS 2023?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "IPC_124A",
+      "BNS_152"
+    ],
+    "expected_section_numbers": [
+      "124A",
+      "152"
+    ],
+    "relevance_labels": {
+      "IPC_124A": 2,
+      "BNS_152": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_066",
+    "query": "Which IPC section corresponds to BNS Section 318?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_318",
+      "IPC_420",
+      "IPC_415"
+    ],
+    "expected_section_numbers": [
+      "318",
+      "420",
+      "415"
+    ],
+    "relevance_labels": {
+      "BNS_318": 2,
+      "IPC_420": 2,
+      "IPC_415": 1
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_067",
+    "query": "Which IPC section corresponds to BNS Section 103?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_103",
+      "IPC_302"
+    ],
+    "expected_section_numbers": [
+      "103",
+      "302"
+    ],
+    "relevance_labels": {
+      "BNS_103": 2,
+      "IPC_302": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_068",
+    "query": "Which IPC section corresponds to BNS Section 303?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_303",
+      "IPC_379"
+    ],
+    "expected_section_numbers": [
+      "303",
+      "379"
+    ],
+    "relevance_labels": {
+      "BNS_303": 2,
+      "IPC_379": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_069",
+    "query": "What is the BNS equivalent of IPC Section 324 and 326?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "IPC_324",
+      "IPC_326",
+      "BNS_118"
+    ],
+    "expected_section_numbers": [
+      "324",
+      "326",
+      "118"
+    ],
+    "relevance_labels": {
+      "IPC_324": 2,
+      "IPC_326": 2,
+      "BNS_118": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_070",
+    "query": "Which BNS section corresponds to IPC Section 341 wrongful restraint?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "IPC_341",
+      "BNS_126"
+    ],
+    "expected_section_numbers": [
+      "341",
+      "126"
+    ],
+    "relevance_labels": {
+      "IPC_341": 2,
+      "BNS_126": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_071",
+    "query": "What is the BNS mapping for IPC Section 411 stolen property?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "IPC_411",
+      "BNS_317"
+    ],
+    "expected_section_numbers": [
+      "411",
+      "317"
+    ],
+    "relevance_labels": {
+      "IPC_411": 2,
+      "BNS_317": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_072",
+    "query": "Which BNS section corresponds to IPC Section 509?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "IPC_509",
+      "BNS_79"
+    ],
+    "expected_section_numbers": [
+      "509",
+      "79"
+    ],
+    "relevance_labels": {
+      "IPC_509": 2,
+      "BNS_79": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_073",
+    "query": "What is the BNS equivalent of IPC Section 366A?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "IPC_366A",
+      "BNS_96"
+    ],
+    "expected_section_numbers": [
+      "366A",
+      "96"
+    ],
+    "relevance_labels": {
+      "IPC_366A": 2,
+      "BNS_96": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_074",
+    "query": "Which BNS section replaces IPC Section 447 criminal trespass?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "IPC_447",
+      "BNS_329"
+    ],
+    "expected_section_numbers": [
+      "447",
+      "329"
+    ],
+    "relevance_labels": {
+      "IPC_447": 2,
+      "BNS_329": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_075",
+    "query": "What is the difference between IPC Section 304A and BNS Section 106?",
+    "category": "cross_reference",
+    "act": "Both",
+    "expected_provisions": [
+      "IPC_304A",
+      "BNS_106"
+    ],
+    "expected_section_numbers": [
+      "304A",
+      "106"
+    ],
+    "relevance_labels": {
+      "IPC_304A": 2,
+      "BNS_106": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_076",
+    "query": "I purchased a mobile phone online for Rs 25,000, but the seller took the money and never delivered the product.",
+    "category": "ambiguous",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_318",
+      "IPC_420",
+      "BNS_316"
+    ],
+    "expected_section_numbers": [
+      "318",
+      "420",
+      "316"
+    ],
+    "relevance_labels": {
+      "BNS_318": 2,
+      "IPC_420": 2,
+      "BNS_316": 1
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_077",
+    "query": "A motorcyclist snatched a gold chain from a pedestrian's neck and sped away.",
+    "category": "multi_provision",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_304",
+      "BNS_303",
+      "BNS_309"
+    ],
+    "expected_section_numbers": [
+      "304",
+      "303",
+      "309"
+    ],
+    "relevance_labels": {
+      "BNS_304": 2,
+      "BNS_303": 1,
+      "BNS_309": 1
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_078",
+    "query": "A speeding car hit a pedestrian on the highway causing death, and the driver fled without informing police.",
+    "category": "multi_provision",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_106",
+      "BNS_281"
+    ],
+    "expected_section_numbers": [
+      "106",
+      "281"
+    ],
+    "relevance_labels": {
+      "BNS_106": 2,
+      "BNS_281": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_079",
+    "query": "An accountant entrusted with company funds transferred Rs 15 lakh into his personal bank account.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_316",
+      "IPC_406",
+      "IPC_409"
+    ],
+    "expected_section_numbers": [
+      "316",
+      "406",
+      "409"
+    ],
+    "relevance_labels": {
+      "BNS_316": 2,
+      "IPC_406": 2,
+      "IPC_409": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_080",
+    "query": "A person threatened to leak private photos and burn down a shop unless money was paid.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_351",
+      "IPC_506",
+      "BNS_308"
+    ],
+    "expected_section_numbers": [
+      "351",
+      "506",
+      "308"
+    ],
+    "relevance_labels": {
+      "BNS_351": 2,
+      "IPC_506": 2,
+      "BNS_308": 1
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_081",
+    "query": "A husband and in-laws harassed a married woman for dowry money, driving her to mental distress.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_85",
+      "BNS_86",
+      "IPC_498A"
+    ],
+    "expected_section_numbers": [
+      "85",
+      "86",
+      "498A"
+    ],
+    "relevance_labels": {
+      "BNS_85": 2,
+      "BNS_86": 2,
+      "IPC_498A": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_082",
+    "query": "Burglars broke into a locked residential apartment at night and stole jewellery.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_305",
+      "IPC_380",
+      "BNS_329"
+    ],
+    "expected_section_numbers": [
+      "305",
+      "380",
+      "329"
+    ],
+    "relevance_labels": {
+      "BNS_305": 2,
+      "IPC_380": 2,
+      "BNS_329": 1
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_083",
+    "query": "Someone fabricated a fake land sale deed and presented it at the registry office as real.",
+    "category": "multi_provision",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_336",
+      "BNS_338",
+      "BNS_340"
+    ],
+    "expected_section_numbers": [
+      "336",
+      "338",
+      "340"
+    ],
+    "relevance_labels": {
+      "BNS_336": 2,
+      "BNS_338": 2,
+      "BNS_340": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_084",
+    "query": "A shopkeeper knowingly bought stolen laptops at half price from a thief to resell them.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_317",
+      "IPC_411"
+    ],
+    "expected_section_numbers": [
+      "317",
+      "411"
+    ],
+    "relevance_labels": {
+      "BNS_317": 2,
+      "IPC_411": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_085",
+    "query": "During an argument outside an office, one man struck another on the head with an iron rod causing severe fractures.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_118",
+      "IPC_326",
+      "BNS_117"
+    ],
+    "expected_section_numbers": [
+      "118",
+      "326",
+      "117"
+    ],
+    "relevance_labels": {
+      "BNS_118": 2,
+      "IPC_326": 2,
+      "BNS_117": 1
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_086",
+    "query": "A man repeatedly followed a woman home from her workplace and messaged her online despite her clear refusal.",
+    "category": "multi_provision",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_78",
+      "BNS_75"
+    ],
+    "expected_section_numbers": [
+      "78",
+      "75"
+    ],
+    "relevance_labels": {
+      "BNS_78": 2,
+      "BNS_75": 1
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_087",
+    "query": "An individual circulated fabricated rumours on social media claiming contaminated water to provoke public panic.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_353",
+      "IPC_505"
+    ],
+    "expected_section_numbers": [
+      "353",
+      "505"
+    ],
+    "relevance_labels": {
+      "BNS_353": 2,
+      "IPC_505": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_088",
+    "query": "A group of six armed persons surrounded travellers on a highway at night and looted their cash and phones.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_310",
+      "IPC_395",
+      "BNS_309"
+    ],
+    "expected_section_numbers": [
+      "310",
+      "395",
+      "309"
+    ],
+    "relevance_labels": {
+      "BNS_310": 2,
+      "IPC_395": 2,
+      "BNS_309": 1
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_089",
+    "query": "A security guard locked a delivery worker inside a warehouse room for four hours to stop him from leaving.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_127",
+      "IPC_340"
+    ],
+    "expected_section_numbers": [
+      "127",
+      "340"
+    ],
+    "relevance_labels": {
+      "BNS_127": 2,
+      "IPC_340": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_090",
+    "query": "A neighbour blocked the common public pathway with boulders to stop a family from walking past.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_126",
+      "IPC_339",
+      "IPC_341"
+    ],
+    "expected_section_numbers": [
+      "126",
+      "339",
+      "341"
+    ],
+    "relevance_labels": {
+      "BNS_126": 2,
+      "IPC_339": 2,
+      "IPC_341": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_091",
+    "query": "Someone deliberately smashed the windshield of a parked car out of anger.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_324",
+      "IPC_426"
+    ],
+    "expected_section_numbers": [
+      "324",
+      "426"
+    ],
+    "relevance_labels": {
+      "BNS_324": 2,
+      "IPC_426": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_092",
+    "query": "A man promised to marry a woman solely to deceive her into sexual intercourse with no intention of marriage.",
+    "category": "bns_query",
+    "act": "BNS",
+    "expected_provisions": [
+      "BNS_69"
+    ],
+    "expected_section_numbers": [
+      "69"
+    ],
+    "relevance_labels": {
+      "BNS_69": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_093",
+    "query": "A contractor fired a firearm towards his business partner intending to kill him, but the partner survived with injuries.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_109",
+      "IPC_307"
+    ],
+    "expected_section_numbers": [
+      "109",
+      "307"
+    ],
+    "relevance_labels": {
+      "BNS_109": 2,
+      "IPC_307": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_094",
+    "query": "A woman was subjected to unwelcome sexually coloured remarks and explicit physical advances by her manager.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_75",
+      "IPC_354A"
+    ],
+    "expected_section_numbers": [
+      "75",
+      "354A"
+    ],
+    "relevance_labels": {
+      "BNS_75": 2,
+      "IPC_354A": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_095",
+    "query": "A person abducted a 15-year-old boy from his parents' custody and forced him to beg at traffic signals.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_139",
+      "IPC_363A",
+      "BNS_137"
+    ],
+    "expected_section_numbers": [
+      "139",
+      "363A",
+      "137"
+    ],
+    "relevance_labels": {
+      "BNS_139": 2,
+      "IPC_363A": 2,
+      "BNS_137": 1
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_096",
+    "query": "A man forcefully tried to pull off a woman's saree in public.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_76",
+      "IPC_354B"
+    ],
+    "expected_section_numbers": [
+      "76",
+      "354B"
+    ],
+    "relevance_labels": {
+      "BNS_76": 2,
+      "IPC_354B": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_097",
+    "query": "Someone found a watch belonging to a recently deceased person and kept it for himself instead of returning it to the family.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_315",
+      "IPC_404"
+    ],
+    "expected_section_numbers": [
+      "315",
+      "404"
+    ],
+    "relevance_labels": {
+      "BNS_315": 2,
+      "IPC_404": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_098",
+    "query": "A doctor performed a surgical procedure negligently resulting in the death of a patient.",
+    "category": "ambiguous",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_106",
+      "IPC_304A"
+    ],
+    "expected_section_numbers": [
+      "106",
+      "304A"
+    ],
+    "relevance_labels": {
+      "BNS_106": 2,
+      "IPC_304A": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_099",
+    "query": "A person entered a fenced private farm without permission after being warned to stay away.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_329",
+      "IPC_447"
+    ],
+    "expected_section_numbers": [
+      "329",
+      "447"
+    ],
+    "relevance_labels": {
+      "BNS_329": 2,
+      "IPC_447": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_100",
+    "query": "A man picked up a stranger's unattended suitcase from a railway station platform and ran away.",
+    "category": "multi_provision",
+    "act": "Both",
+    "expected_provisions": [
+      "BNS_303",
+      "BNS_305",
+      "IPC_379"
+    ],
+    "expected_section_numbers": [
+      "303",
+      "305",
+      "379"
+    ],
+    "relevance_labels": {
+      "BNS_303": 2,
+      "BNS_305": 2,
+      "IPC_379": 2
+    },
+    "split": "held_out_eval_v2",
+    "notes": ""
+  },
+  {
+    "id": "eval_101",
+    "query": "How do I register a private limited company under the Companies Act?",
+    "category": "hard_negative",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Corporate registration, not IPC/BNS offence"
+  },
+  {
+    "id": "eval_102",
+    "query": "What are the income tax slabs for salaried individuals in India?",
+    "category": "hard_negative",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Tax law, not IPC/BNS"
+  },
+  {
+    "id": "eval_103",
+    "query": "How can I file a mutual consent divorce petition in family court?",
+    "category": "hard_negative",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Civil matrimonial procedure, not IPC/BNS offence"
+  },
+  {
+    "id": "eval_104",
+    "query": "What is the procedure to register a trademark logo in India?",
+    "category": "hard_negative",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "IP law, not IPC/BNS"
+  },
+  {
+    "id": "eval_105",
+    "query": "Can a landlord increase monthly house rent by 10 percent after lease renewal?",
+    "category": "hard_negative",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Civil tenancy law, not IPC/BNS"
+  },
+  {
+    "id": "eval_106",
+    "query": "How do I claim warranty repair for a defective refrigerator?",
+    "category": "hard_negative",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Consumer warranty dispute, not criminal offence"
+  },
+  {
+    "id": "eval_107",
+    "query": "What documents are required to apply for an Indian passport renewal?",
+    "category": "hard_negative",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Administrative procedure"
+  },
+  {
+    "id": "eval_108",
+    "query": "How does GST input tax credit work for small businesses?",
+    "category": "hard_negative",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Indirect tax law"
+  },
+  {
+    "id": "eval_109",
+    "query": "What is the minimum statutory notice period for resigning from a software job?",
+    "category": "hard_negative",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Employment contract / labour"
+  },
+  {
+    "id": "eval_110",
+    "query": "How do I file a patent application for a software algorithm in India?",
+    "category": "hard_negative",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Patent law"
+  },
+  {
+    "id": "eval_111",
+    "query": "Explain the process of registering a residential flat under RERA.",
+    "category": "hard_negative",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Real estate regulation"
+  },
+  {
+    "id": "eval_112",
+    "query": "What is the legal age for obtaining a driving licence in India?",
+    "category": "hard_negative",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Motor Vehicles Act"
+  },
+  {
+    "id": "eval_113",
+    "query": "How are dividends taxed for retail stock market investors?",
+    "category": "hard_negative",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Taxation"
+  },
+  {
+    "id": "eval_114",
+    "query": "What is the difference between a public company and an LLP?",
+    "category": "hard_negative",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Corporate structure"
+  },
+  {
+    "id": "eval_115",
+    "query": "How can I appeal an income tax assessment order before CIT(A)?",
+    "category": "hard_negative",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Tax appeal"
+  },
+  {
+    "id": "eval_116",
+    "query": "What is the capital of Australia and its current population?",
+    "category": "out_of_domain",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "General trivia"
+  },
+  {
+    "id": "eval_117",
+    "query": "Write a Python script to sort a list of integers using quicksort.",
+    "category": "out_of_domain",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Programming"
+  },
+  {
+    "id": "eval_118",
+    "query": "What ingredients are needed to bake a chocolate sponge cake?",
+    "category": "out_of_domain",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Cooking"
+  },
+  {
+    "id": "eval_119",
+    "query": "How does photosynthesis convert sunlight into chemical energy in plants?",
+    "category": "out_of_domain",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Biology"
+  },
+  {
+    "id": "eval_120",
+    "query": "What is the distance between Earth and Mars in kilometers?",
+    "category": "out_of_domain",
+    "act": "Both",
+    "expected_provisions": [],
+    "expected_section_numbers": [],
+    "relevance_labels": {},
+    "split": "held_out_eval_v2",
+    "notes": "Astronomy"
+  }
+]

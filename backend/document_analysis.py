@@ -4,24 +4,12 @@ Legal document analysis module for LawBot 2.0.
 Handles PDF upload, text extraction, summarization, and clause identification.
 """
 
-import os
-from pathlib import Path
-from dotenv import load_dotenv
-from openai import OpenAI
-
-load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=True)
+from backend.llm_client import get_llm_client
 
 
 def _get_llm_client():
-    """Get the LLM client (Gemini via OpenAI SDK)."""
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key:
-        return None, None
-    client = OpenAI(
-        api_key=api_key,
-        base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-    )
-    model = os.getenv("LLM_MODEL", "gemini-3.6-flash")
+    """Get the configured LLM client (Gemini or OpenAI)."""
+    client, model, _provider = get_llm_client()
     return client, model
 
 

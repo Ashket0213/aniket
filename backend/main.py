@@ -1,58 +1,52 @@
 # backend/main.py
 """
 LawBot 2.0 — AI-Powered Legal Assistance Backend
-Unified FastAPI server with all modules.
+Unified FastAPI server supporting IPC (1860) & BNS (2023) hybrid retrieval,
+grounded RAG legal Q&A, IPC-BNS cross-references, PDF analysis, Lawyer Connect,
+and Phase 2 evaluation benchmarks.
 """
-print("=== LawBot 2.0 main.py (unified backend) ===")
+print("=== LawBot 2.0 main.py (unified Phase 2 backend) ===")
 
-from fastapi import FastAPI, HTTPException, UploadFile, File, Query
-from pydantic import BaseModel
+from pathlib import Path
+from typing import Literal
+import os
+
+import numpy as np
+from dotenv import load_dotenv
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
-from sentence_transformers import SentenceTransformer
-import pandas as pd
-import numpy as np
-from pathlib import Path
-from threading import Lock
-import os
-from openai import OpenAI
-from dotenv import load_dotenv
+from pydantic import BaseModel, Field
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=True)
 
-# Import modules
-from backend.legal_sections import get_section_info
-from backend.document_analysis import extract_text_from_pdf, analyze_document
+from backend.bns_sections import get_all_bns_sections, get_bns_section, get_bns_summary_stats
+from backend.cross_reference import (
+    get_all_cross_references,
+    get_cross_reference_by_ipc,
+    get_cross_references_by_bns,
+    normalize_ipc_section_number,
+)
+from backend.database import init_db
+from backend.document_analysis import analyze_document, extract_text_from_pdf
+from backend.evaluation import get_evaluation_data
 from backend.lawyer_connect import (
-    get_lawyers as db_get_lawyers,
-    get_lawyer_by_id,
     create_consultation_request,
     get_consultation_requests,
     get_filter_options,
+    get_lawyer_by_id,
+    get_lawyers as db_get_lawyers,
 )
-from backend.evaluation import get_evaluation_data
-from backend.database import init_db
+from backend.legal_sections import get_section_info
+from backend.llm_client import get_llm_client
+from backend.rag import DISCLAIMER_TEXT, generate_grounded_rag_response
+from backend.retrieval import (
+    HybridLegalRetriever,
+    cosine_sim_matrix,
+)
 
 # ---------------------------------------
-# LLM CLIENT
-# ---------------------------------------
-
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-
-if GEMINI_API_KEY:
-    openai_client = OpenAI(
-        api_key=GEMINI_API_KEY,
-        base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-    )
-    LLM_MODEL = os.getenv("LLM_MODEL", "gemini-3.6-flash")
-else:
-    openai_client = OpenAI(api_key=OPENAI_API_KEY) if OPENAI_API_KEY else None
-    LLM_MODEL = os.getenv("LLM_MODEL", "gpt-4o-mini")
-
-# ---------------------------------------
-# PATH CONFIG
+# PATH & CONFIG
 # ---------------------------------------
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -60,18 +54,30 @@ MODEL_PATH = BASE_DIR.parent
 DATA_DIR = MODEL_PATH / "data"
 FRONTEND_DIR = MODEL_PATH / "frontend"
 
-TOP_K = 5
-MIN_RELEVANCE_SCORE = 0.65
 
-EMB_PATH = DATA_DIR / "section_embs.npy"
-ID_PATH = DATA_DIR / "section_ids.txt"
-CSV_PATH = DATA_DIR / "sections_clean.csv"
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(os.getenv(name, str(default)))
+    except (TypeError, ValueError):
+        return default
+
+
+def _env_float(name: str, default: float) -> float:
+    try:
+        value = float(os.getenv(name, str(default)))
+        return value if 0.0 <= value <= 1.0 else default
+    except (TypeError, ValueError):
+        return default
+
+
+TOP_K = max(1, _env_int("TOP_K", 5))
+MIN_RELEVANCE_SCORE = _env_float("MIN_RELEVANCE_SCORE", 0.35)
 
 # ---------------------------------------
 # APP SETUP
 # ---------------------------------------
 
-app = FastAPI(title="LawBot 2.0 API")
+app = FastAPI(title="LawBot 2.0 API", version="2.0.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -81,12 +87,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Static files will be mounted at the end to avoid overriding API routes
-
-
 # ---------------------------------------
-# REQUEST / RESPONSE MODELS
+# REQUEST MODELS
 # ---------------------------------------
+
 
 class QueryIn(BaseModel):
     query: str | None = None
@@ -95,6 +99,9 @@ class QueryIn(BaseModel):
 
 class LegalQueryIn(BaseModel):
     query: str
+    act: Literal["IPC", "BNS", "Both"] = "Both"
+    top_k: int | None = Field(default=None, ge=1, le=20)
+    mode: Literal["hybrid", "semantic", "bm25"] = "hybrid"
 
 
 class ConsultationIn(BaseModel):
@@ -108,269 +115,27 @@ class ConsultationIn(BaseModel):
 
 
 # ---------------------------------------
-# GLOBAL STATE
+# GLOBAL RETRIEVER STATE
 # ---------------------------------------
 
-MODEL: SentenceTransformer | None = None
-SECTIONS_DF: pd.DataFrame | None = None
-SECTION_EMBS: np.ndarray | None = None
-SECTION_IDS: list[str] | None = None
-
-_EMB_LOCK = Lock()
+RETRIEVER: HybridLegalRetriever | None = None
 
 
-# ---------------------------------------
-# UTILS (preserved from original)
-# ---------------------------------------
-
-def cosine_sim(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-    a_norm = a / (np.linalg.norm(a) + 1e-10)
-    b_norm = b / (np.linalg.norm(b, axis=1, keepdims=True) + 1e-10)
-    return np.dot(b_norm, a_norm)
+def get_retriever() -> HybridLegalRetriever:
+    """Lazy-safe getter for the unified HybridLegalRetriever."""
+    global RETRIEVER
+    if RETRIEVER is None:
+        RETRIEVER = HybridLegalRetriever(load_neural_model=True)
+    return RETRIEVER
 
 
-def score_to_confidence(score: float) -> str:
-    if score >= 0.85:
-        return "High"
-    if score >= 0.65:
-        return "Medium"
-    return "Low"
-
-
-def build_sections_from_excels() -> pd.DataFrame:
-    excel_files = [
-        DATA_DIR / "train_1.xlsx",
-        DATA_DIR / "train_2.xlsx",
-        DATA_DIR / "train_3.xlsx",
-        DATA_DIR / "train_4.xlsx",
-        DATA_DIR / "train_5.xlsx",
-    ]
-
-    dfs = []
-    for path in excel_files:
-        if not path.exists():
-            print(f"[build_sections] Missing: {path}")
-            continue
-
-        print(f"[build_sections] Reading (no header): {path}")
-        df_raw = pd.read_excel(path, header=None)
-        if df_raw.empty:
-            print(f"[build_sections] Empty file: {path}")
-            continue
-
-        n_cols = df_raw.shape[1]
-        if n_cols < 2:
-            raise RuntimeError(f"{path} has fewer than 2 columns")
-
-        section_idx = n_cols - 1
-        text_idx = n_cols - 2
-        df = df_raw[[section_idx, text_idx]].rename(
-            columns={section_idx: "section", text_idx: "text"}
-        )
-        dfs.append(df)
-
-    if not dfs:
-        raise RuntimeError("No valid train_*.xlsx files found in data/.")
-
-    sections_df = pd.concat(dfs, ignore_index=True)
-    sections_df["text"] = sections_df["text"].fillna("").astype(str)
-    sections_df["section"] = sections_df["section"].astype(str)
-    sections_df = sections_df[sections_df["text"].str.strip() != ""]
-
-    print(f"[build_sections] Final merged shape: {sections_df.shape}")
-    return sections_df
-
-
-def ensure_embeddings_ready():
-    """Lazy initializer for SECTION_EMBS and SECTION_IDS."""
-    global SECTION_EMBS, SECTION_IDS, SECTIONS_DF, MODEL
-
-    if SECTION_EMBS is not None and SECTION_IDS is not None:
-        return
-
-    with _EMB_LOCK:
-        if SECTION_EMBS is not None and SECTION_IDS is not None:
-            return
-        if SECTIONS_DF is None:
-            raise RuntimeError("SECTIONS_DF is None inside ensure_embeddings_ready.")
-
-        texts = SECTIONS_DF["text"].tolist()
-        print(f"[emb] Computing embeddings for {len(texts)} texts (first time)...")
-
-        SECTION_EMBS = MODEL.encode(
-            texts,
-            batch_size=32,
-            convert_to_numpy=True,
-            show_progress_bar=True,
-            normalize_embeddings=False,
-        )
-        SECTION_IDS = SECTIONS_DF["section"].tolist()
-
-        try:
-            DATA_DIR.mkdir(parents=True, exist_ok=True)
-            print("[emb] Saving embedding cache to disk...")
-            np.save(EMB_PATH, SECTION_EMBS)
-            with open(ID_PATH, "w", encoding="utf-8") as f:
-                for sid in SECTION_IDS:
-                    f.write(str(sid) + "\n")
-            print(f"[emb] Saved cache for {len(SECTION_IDS)} rows.")
-        except Exception as e:
-            print("[emb] WARNING: Failed to save cache:", e)
-
-        print("[emb] Embedding computation finished.")
-
-
-def retrieve_top_k(query: str, k: int = TOP_K) -> list[dict]:
-    """
-    Use our fine-tuned LegalBERT to retrieve top-k relevant *unique* sections.
-    Deduplicates by section code — keeps only the highest-scoring match per section.
-    Returns list of dicts with section info, text, score, confidence.
-    """
-    ensure_embeddings_ready()
-
-    query_emb = MODEL.encode([query], convert_to_numpy=True)[0]
-    sims = cosine_sim(query_emb, SECTION_EMBS)
-
-    # Sort ALL indices by descending similarity
-    sorted_idx = np.argsort(-sims)
-
-    results = []
-    seen_sections = set()
-
-    for idx in sorted_idx:
-        score = float(sims[idx])
-        if score < MIN_RELEVANCE_SCORE:
-            break  # All remaining scores are lower, so stop
-
-        sec_code = SECTION_IDS[idx]
-
-        # Skip if we already have this section
-        if sec_code in seen_sections:
-            continue
-        seen_sections.add(sec_code)
-
-        sec_text = SECTIONS_DF.iloc[idx]["text"]
-        sec_info = get_section_info(sec_code)
-
-        result = {
-            "section_code": sec_code,
-            "score": round(score, 6),
-            "confidence": score_to_confidence(score),
-            "text": sec_text,
-        }
-
-        if sec_info:
-            result["act"] = sec_info["act"]
-            result["section"] = sec_info["section"]
-            result["title"] = sec_info["title"]
-            result["legal_text"] = sec_info.get("legal_text")
-        else:
-            result["act"] = "Indian Penal Code"
-            result["section"] = sec_code
-            result["title"] = None
-            result["legal_text"] = None
-
-        results.append(result)
-
-        if len(results) >= k:
-            break
-
-    return results
-
-
-# ---------------------------------------
-# RAG: Generate legal explanation
-# ---------------------------------------
-
-def generate_rag_explanation(query: str, references: list[dict]) -> str:
-    """
-    RAG pipeline: use retrieved legal sections as context for Gemini.
-    """
-    if openai_client is None:
+def _generate_legacy_section_explanation(section_code: str, example_text: str) -> str:
+    """Legacy single-section explanation helper preserved for /predict compatibility."""
+    client, llm_model, _ = get_llm_client()
+    if client is None:
         return (
             "Explanation service is not configured. "
-            "Please set the GEMINI_API_KEY environment variable."
-        )
-
-    if not references:
-        return (
-            "No sufficiently relevant legal provisions were found for your query. "
-            "The available legal context may not be sufficient to provide a reliable answer. "
-            "Please consider rephrasing your question or consulting a legal professional."
-        )
-
-    # Build context from retrieved sections
-    context_parts = []
-    for i, ref in enumerate(references, 1):
-        part = f"Reference {i}:\n"
-        part += f"  Act: {ref.get('act', 'Unknown')}\n"
-        part += f"  Section: {ref.get('section', 'Unknown')}\n"
-        if ref.get("title"):
-            part += f"  Title: {ref['title']}\n"
-        if ref.get("legal_text"):
-            part += f"  Legal Provision: {ref['legal_text']}\n"
-        part += f"  Related Fact Pattern: {ref['text']}\n"
-        part += f"  Relevance Score: {ref['score']}\n"
-        context_parts.append(part)
-
-    context = "\n".join(context_parts)
-
-    prompt = f"""A user has asked the following legal question:
-
-"{query}"
-
-Based on our legal database search using a fine-tuned LegalBERT model, the following relevant legal provisions were retrieved:
-
-{context}
-
-Please provide a clear, helpful legal explanation following these rules:
-
-1. Answer the user's question using ONLY the retrieved legal context above.
-2. Explain the relevant legal concepts in simple, understandable language.
-3. Mention the specific sections and acts when referring to legal provisions.
-4. Clearly distinguish between what is stated in the retrieved legal provisions and your general explanation.
-5. Do NOT invent or fabricate any laws, sections, or legal provisions not present in the context.
-6. If the retrieved legal context does not fully address the question, clearly state that the available information may be insufficient.
-7. End with a note that this is general legal information for educational purposes, not legal advice.
-
-Provide a well-structured response with clear paragraphs."""
-
-    try:
-        completion = openai_client.chat.completions.create(
-            model=LLM_MODEL,
-            messages=[
-                {
-                    "role": "system",
-                    "content": (
-                        "You are a legal information assistant for Indian law. You provide "
-                        "clear, accurate explanations of legal provisions based on retrieved "
-                        "legal context. You never fabricate laws or sections. You always "
-                        "distinguish between retrieved legal provisions and general explanation."
-                    ),
-                },
-                {"role": "user", "content": prompt},
-            ],
-            max_tokens=800,
-        )
-        return completion.choices[0].message.content
-    except Exception as e:
-        print("[RAG LLM ERROR]:", repr(e))
-        return (
-            "The AI explanation service encountered an error. "
-            f"Error: {type(e).__name__}: {e}"
-        )
-
-
-# Preserved: original single-section explanation for /predict endpoint
-def generate_section_explanation(section_code: str, example_text: str) -> str:
-    """
-    Use OpenAI Chat Completions API to generate a short, clear explanation
-    of the given IPC section, linked to the example fact pattern.
-    """
-    if openai_client is None:
-        return (
-            "Explanation service is not configured. "
-            "Please set the GEMINI_API_KEY environment variable."
+            "Please set GEMINI_API_KEY or OPENAI_API_KEY in .env."
         )
 
     sec_info = get_section_info(section_code)
@@ -381,7 +146,7 @@ def generate_section_explanation(section_code: str, example_text: str) -> str:
         if sec_info.get("title"):
             section_label += f" ({sec_info['title']})"
         if sec_info.get("legal_text"):
-            legal_text_context = f"\nActual legal provision: \"{sec_info['legal_text']}\"\n"
+            legal_text_context = f'\nActual legal provision: "{sec_info["legal_text"]}"\n'
 
     prompt = f"""Explain {section_label} clearly and simply.
 {legal_text_context}
@@ -394,217 +159,363 @@ Requirements:
 - Add a final sentence that this is general information, not legal advice.
 - Write as one continuous paragraph, no bullet points, no headings.
 """
-
     try:
-        completion = openai_client.chat.completions.create(
-            model=LLM_MODEL,
+        completion = client.chat.completions.create(
+            model=llm_model,
             messages=[
                 {
                     "role": "system",
-                    "content": "You are a legal assistant specialized in Indian Penal Code (IPC). "
-                               "You explain sections in simple, accurate language."
+                    "content": "You are a legal assistant specialized in Indian criminal law. "
+                               "You explain sections in simple, accurate language.",
                 },
-                {
-                    "role": "user",
-                    "content": prompt.strip()
-                },
+                {"role": "user", "content": prompt.strip()},
             ],
             max_tokens=350,
         )
-        return completion.choices[0].message.content
-    except Exception as e:
-        print("[LLM ERROR]:", repr(e))
-        return (
-            "Gemini could not generate an explanation right now. "
-            f"API error: {type(e).__name__}: {e}"
-        )
+        return completion.choices[0].message.content or ""
+    except Exception as exc:
+        return f"Explanation service error: {type(exc).__name__}: {exc}"
 
 
 # ---------------------------------------
 # STARTUP
 # ---------------------------------------
 
+
 @app.on_event("startup")
-def load_model_and_data():
-    global MODEL, SECTIONS_DF, SECTION_EMBS, SECTION_IDS
-
-    # Initialize database
+def startup_initialize():
+    global RETRIEVER
     init_db()
-
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-
-    if not MODEL_PATH.exists():
-        raise RuntimeError(f"Model path not found: {MODEL_PATH}")
-
-    print(f"[startup] Loading SentenceTransformer model from: {MODEL_PATH}")
-    MODEL = SentenceTransformer(str(MODEL_PATH))
-
-    if CSV_PATH.exists():
-        print(f"[startup] Loading merged sections from CSV: {CSV_PATH}")
-        SECTIONS_DF = pd.read_csv(CSV_PATH)
-    else:
-        print("[startup] CSV not found, building from Excel once...")
-        SECTIONS_DF = build_sections_from_excels()
-        SECTIONS_DF.to_csv(CSV_PATH, index=False)
-        print(f"[startup] Saved merged CSV to: {CSV_PATH}")
-
-    if "section" not in SECTIONS_DF.columns or "text" not in SECTIONS_DF.columns:
-        raise RuntimeError("Section DataFrame must contain 'section' and 'text' columns")
-
-    SECTION_EMBS = None
-    SECTION_IDS = None
-
-    if EMB_PATH.exists() and ID_PATH.exists():
-        try:
-            print("[startup] Found cache, loading embeddings from disk...")
-            SECTION_EMBS = np.load(EMB_PATH)
-            with open(ID_PATH, "r", encoding="utf-8") as f:
-                SECTION_IDS = [line.strip() for line in f.readlines()]
-            print(f"[startup] Loaded {len(SECTION_IDS)} cached embeddings.")
-            if len(SECTION_IDS) != len(SECTIONS_DF):
-                print("[startup] WARNING: cache size mismatch, ignoring cache.")
-                SECTION_EMBS = None
-                SECTION_IDS = None
-        except Exception as e:
-            print(f"[startup] Failed to load cache ({e}), will compute lazily.")
-            SECTION_EMBS = None
-            SECTION_IDS = None
-
-    print("[startup] Startup finished (model + CSV loaded, DB initialized).")
-    if SECTION_EMBS is None:
-        print("[startup] Embeddings will be computed on first query.")
-    else:
-        print("[startup] Embeddings ready from cache.")
+    RETRIEVER = HybridLegalRetriever(load_neural_model=True)
+    bns_stats = get_bns_summary_stats()
+    print(
+        f"[startup] Ready: {len(RETRIEVER.provisions)} statutory provisions "
+        f"(BNS={bns_stats['total_sections']}), {len(RETRIEVER.fact_texts)} IPC fact patterns, "
+        f"{len(get_all_cross_references())} IPC-BNS mappings."
+    )
 
 
 # =======================================
 # ROUTES
 # =======================================
 
-# --- API Routes Below ---
 
+# --- API: Legal Q&A (Phase 2 Hybrid RAG) ---
 
-# --- API: Legal Q&A (RAG pipeline) ---
 
 @app.post("/legal/query")
 def legal_query(inp: LegalQueryIn):
     """
-    RAG pipeline endpoint:
-    1. Use fine-tuned LegalBERT to retrieve Top-K sections
-    2. Construct context from retrieved sections
-    3. Generate explanation using Gemini Flash
-    4. Return answer + references
+    Phase 2 Grounded Hybrid RAG pipeline across IPC (1860) and BNS (2023):
+    1. Preprocess & analyze query (detect act citations, cross-ref intent)
+    2. Retrieve top-K provisions via Hybrid RRF (Semantic + BM25 + Fact-Pattern Bridge)
+    3. Generate structured, citation-grounded explanation (LLM or deterministic statutory fallback)
     """
-    if MODEL is None:
-        raise HTTPException(status_code=500, detail="Model not loaded")
-
-    raw_query = inp.query.strip()
+    raw_query = (inp.query or "").strip()
     if not raw_query:
         raise HTTPException(status_code=400, detail="Empty query")
 
-    # Step 1 & 2: Retrieve using our fine-tuned LegalBERT
-    references = retrieve_top_k(raw_query, k=TOP_K)
+    try:
+        retriever = get_retriever()
+        retrieval_out = retriever.retrieve(
+            query=raw_query,
+            top_k=inp.top_k or TOP_K,
+            act=inp.act,
+            mode=inp.mode,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Retrieval index is not available: {type(exc).__name__}: {exc}",
+        ) from exc
 
-    # Step 3: Generate RAG explanation
-    answer = generate_rag_explanation(raw_query, references)
+    rag = generate_grounded_rag_response(raw_query, retrieval_out)
+    references = retrieval_out["results"]
+    meta = retrieval_out["retrieval_meta"]
 
     return {
-        "answer": answer,
+        "answer": rag["answer"],
         "references": references,
-        "disclaimer": (
-            "LawBot 2.0 provides AI-generated legal information for educational "
-            "and informational purposes and is not a substitute for advice from "
-            "a qualified legal professional."
-        ),
+        "query_analysis": retrieval_out["query_analysis"],
+        "structured_explanation": rag["structured_explanation"],
+        "grounding_status": rag["grounding_status"],
+        "llm_used": rag["llm_used"],
+        "unverified_citations_detected": rag["unverified_citations_detected"],
+        "retrieval": {
+            "backend": meta["semantic_backend"],
+            "mode": meta["mode"],
+            "act_filter": meta["act_filter"],
+            "model": meta["active_model"],
+            "model_source": meta["model_source"],
+            "is_fine_tuned_legalbert": meta["is_fine_tuned_legalbert"],
+            "embedding_dimension": meta["embedding_dimension"],
+            "top_k": meta["top_k"],
+            "min_relevance_score": meta["min_semantic_score"],
+            "top_score": references[0]["score"] if references else None,
+            "status": meta["status"],
+        },
+        "disclaimer": DISCLAIMER_TEXT,
+    }
+
+
+# --- API: Statutory Sections & Cross-Reference Endpoints ---
+
+
+@app.get("/legal/sections")
+def list_legal_sections(
+    act: Literal["IPC", "BNS", "Both"] = Query(default="Both"),
+    search: str | None = Query(default=None),
+    chapter: int | None = Query(default=None, ge=1, le=20),
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+):
+    """Search or browse indexed IPC and BNS 2023 statutory provisions."""
+    retriever = get_retriever()
+    provs = retriever.provisions
+
+    filtered = []
+    q_lower = search.strip().lower() if search else None
+    for p in provs:
+        if act != "Both" and p["act_short"] != act:
+            continue
+        if chapter is not None and p.get("chapter_number") != chapter:
+            continue
+        if q_lower:
+            haystack = f"{p['section_code']} {p['section_number']} {p['title']} {p['legal_text']}".lower()
+            if q_lower not in haystack:
+                continue
+        filtered.append({
+            "doc_id": p["doc_id"],
+            "act": p["act"],
+            "act_short": p["act_short"],
+            "act_year": p["act_year"],
+            "section_code": p["section_code"],
+            "section_number": p["section_number"],
+            "title": p["title"],
+            "chapter_number": p.get("chapter_number"),
+            "chapter_title": p.get("chapter_title"),
+            "offence_category": p.get("offence_category"),
+            "punishment": p.get("punishment"),
+            "source_url": p.get("source_url"),
+            "effective_date": p.get("effective_date"),
+        })
+
+    total = len(filtered)
+    return {
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "sections": filtered[offset : offset + limit],
+    }
+
+
+@app.get("/legal/sections/{act}/{section_number}")
+def get_legal_section_detail(act: str, section_number: str):
+    """Retrieve a specific statutory section by Act ('ipc' or 'bns') and section number."""
+    act_norm = act.strip().upper()
+    if act_norm in ("IPC", "INDIAN_PENAL_CODE", "INDIAN PENAL CODE"):
+        sec_num = normalize_ipc_section_number(section_number)
+        info = get_section_info(f"IPC_{sec_num}")
+        if not info or not info.get("legal_text"):
+            raise HTTPException(
+                status_code=404,
+                detail=f"IPC Section '{section_number}' was not found in the indexed IPC database.",
+            )
+        return {
+            "act": info["act"],
+            "act_short": "IPC",
+            "act_year": 1860,
+            "section_code": f"IPC_{info['section']}",
+            "section_number": info["section"],
+            "title": info.get("title"),
+            "legal_text": info.get("legal_text"),
+            "source_url": "https://www.indiacode.nic.in/handle/123456789/2263",
+            "effective_date": "1862-01-01",
+            "historical_note": (
+                "IPC 1860 was repealed by BNS Section 358 effective 1 July 2024, "
+                "but continues to apply to offences committed before 1 July 2024."
+            ),
+            "cross_reference": get_cross_reference_by_ipc(info["section"]),
+        }
+
+    if act_norm in ("BNS", "BHARATIYA_NYAYA_SANHITA", "BHARATIYA NYAYA SANHITA"):
+        bns = get_bns_section(section_number)
+        if not bns:
+            raise HTTPException(
+                status_code=404,
+                detail=f"BNS Section '{section_number}' was not found (BNS 2023 contains Sections 1–358).",
+            )
+        return {
+            **bns,
+            "act": "Bharatiya Nyaya Sanhita, 2023",
+            "act_short": "BNS",
+            "ipc_cross_references": get_cross_references_by_bns(bns["section_number"]),
+        }
+
+    raise HTTPException(
+        status_code=400,
+        detail=f"Unsupported act '{act}'. Use 'ipc' or 'bns'.",
+    )
+
+
+@app.get("/legal/cross-reference/{ipc_section}")
+def get_ipc_bns_cross_reference(ipc_section: str):
+    """Look up verified BNS 2023 correspondence and legal-change details for an IPC section."""
+    mapping = get_cross_reference_by_ipc(ipc_section)
+    if not mapping:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No verified IPC-to-BNS mapping found for IPC Section '{ipc_section}'.",
+        )
+    return mapping
+
+
+@app.get("/legal/bns/{section_number}")
+def get_bns_provision(section_number: str):
+    """Retrieve a BNS 2023 section by number along with reverse IPC cross-references."""
+    bns = get_bns_section(section_number)
+    if not bns:
+        raise HTTPException(
+            status_code=404,
+            detail=f"BNS Section '{section_number}' not found (valid range: 1–358).",
+        )
+    return {
+        **bns,
+        "ipc_cross_references": get_cross_references_by_bns(bns["section_number"]),
     }
 
 
 # --- API: Legacy predict (preserved) ---
 
+
 @app.post("/predict")
 def predict(inp: QueryIn):
     """Legacy endpoint preserved for backward compatibility."""
-    global MODEL, SECTIONS_DF, SECTION_EMBS, SECTION_IDS
-
-    if MODEL is None:
-        raise HTTPException(status_code=500, detail="Model not loaded")
-
     raw_query = (inp.query or inp.text or "").strip()
     if not raw_query:
         raise HTTPException(status_code=400, detail="Empty query")
 
-    ensure_embeddings_ready()
+    retriever = get_retriever()
+    status = retriever.model_status
 
-    query_emb = MODEL.encode([raw_query], convert_to_numpy=True)[0]
-    sims = cosine_sim(query_emb, SECTION_EMBS)
+    try:
+        if (
+            retriever.model is not None
+            and status.retrieval_backend == "sentence-transformers"
+            and retriever.fact_embs is not None
+        ):
+            q_emb = retriever.model.encode(
+                [raw_query], convert_to_numpy=True, show_progress_bar=False
+            )[0]
+            sims = cosine_sim_matrix(q_emb, retriever.fact_embs)
+            thresh = _env_float("MIN_RELEVANCE_SCORE", 0.55)
+            sorted_idx = np.argsort(-sims)
+            if float(sims[sorted_idx[0]]) < thresh:
+                return {
+                    "results": [],
+                    "best_explanation": None,
+                    "retrieval": {
+                        "backend": status.retrieval_backend,
+                        "model": status.active_model,
+                        "status": "no_relevant_sections",
+                    },
+                }
 
-    topk_idx = np.argsort(-sims)[:3]
+            results = []
+            seen_sections: set[str] = set()
+            for idx in sorted_idx:
+                score = float(sims[idx])
+                if score < thresh:
+                    break
+                sec = retriever.fact_ids[idx]
+                if sec in seen_sections:
+                    continue
+                seen_sections.add(sec)
+                results.append({
+                    "section": sec,
+                    "score": round(score, 6),
+                    "confidence": "High" if score >= 0.80 else "Medium",
+                    "text": retriever.fact_texts[idx],
+                })
+                if len(results) >= 3:
+                    break
+        else:
+            out = retriever.retrieve(raw_query, top_k=3, act="IPC", mode="hybrid")
+            results = [
+                {
+                    "section": r["section_code"],
+                    "score": r["score"],
+                    "confidence": r["confidence"],
+                    "text": r["text"],
+                }
+                for r in out["results"]
+            ]
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Retrieval index is not available: {type(exc).__name__}: {exc}",
+        ) from exc
 
-    if float(sims[topk_idx[0]]) < MIN_RELEVANCE_SCORE:
+    if not results:
         return {
             "results": [],
             "best_explanation": None,
+            "retrieval": {
+                "backend": status.retrieval_backend,
+                "model": status.active_model,
+                "status": "no_relevant_sections",
+            },
         }
 
-    results = []
-    for idx in topk_idx:
-        sec = SECTION_IDS[idx]
-        text = SECTIONS_DF.iloc[idx]["text"]
-        score = float(sims[idx])
-
-        results.append({
-            "section": sec,
-            "score": round(score, 6),
-            "confidence": score_to_confidence(score),
-            "text": text
-        })
-
-    # Generate explanation for top match
     best = results[0]
-    explanation = generate_section_explanation(
-        best["section"],
-        best["text"]
-    )
+    explanation = _generate_legacy_section_explanation(best["section"], best["text"])
     best["explanation"] = explanation
 
     return {
         "results": results,
-        "best_explanation": explanation
+        "best_explanation": explanation,
+        "retrieval": {
+            "backend": status.retrieval_backend,
+            "model": status.active_model,
+            "status": "ok",
+        },
     }
 
 
 # --- API: Document Analysis ---
 
+
 @app.post("/documents/analyze")
 async def analyze_doc(file: UploadFile = File(...)):
     """Upload and analyze a legal document (PDF)."""
-    if not file.filename.lower().endswith(".pdf"):
+    if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are supported.")
 
     try:
         file_bytes = await file.read()
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Error reading file: {e}")
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Error reading file: {exc}")
 
     if len(file_bytes) == 0:
         raise HTTPException(status_code=400, detail="Empty file uploaded.")
 
-    # Extract text
     try:
         text, page_count = extract_text_from_pdf(file_bytes)
-    except Exception as e:
+    except Exception as exc:
         raise HTTPException(
             status_code=400,
-            detail=f"Error extracting text from PDF: {e}"
+            detail=f"Error extracting text from PDF: {exc}",
         )
 
     if not text.strip():
         raise HTTPException(
             status_code=400,
-            detail="No text could be extracted from this PDF. It may be a scanned document."
+            detail="No text could be extracted from this PDF. It may be a scanned document.",
         )
 
-    # Analyze
     analysis = analyze_document(text, file.filename)
 
     return {
@@ -617,6 +528,7 @@ async def analyze_doc(file: UploadFile = File(...)):
 
 
 # --- API: Lawyer Connect ---
+
 
 @app.get("/lawyers")
 def get_lawyers(
@@ -647,8 +559,7 @@ def get_lawyer(lawyer_id: int):
 @app.post("/consultations")
 def submit_consultation(data: ConsultationIn):
     """Submit a consultation request."""
-    result = create_consultation_request(data.model_dump())
-    return result
+    return create_consultation_request(data.model_dump())
 
 
 @app.get("/consultations")
@@ -659,22 +570,58 @@ def list_consultations():
 
 # --- API: Evaluation ---
 
+
 @app.get("/evaluation/data")
 def evaluation_data():
-    """Get evaluation metrics and model information."""
-    return get_evaluation_data()
+    """Get evaluation metrics, model info, and Phase 2 comparison benchmarks."""
+    status = get_retriever().model_status.to_dict() if RETRIEVER is not None else None
+    return get_evaluation_data(runtime_status=status)
+
+
+# --- API: Health / readiness ---
+
+
+@app.get("/health")
+def health():
+    """Readiness probe reporting model, index, BNS/IPC corpus, and LLM status."""
+    retriever = RETRIEVER
+    status = retriever.model_status if retriever is not None else None
+    llm_client, llm_model, llm_provider = get_llm_client()
+    bns_stats = get_bns_summary_stats()
+
+    return {
+        "status": "ok" if retriever is not None else "starting",
+        "retrieval_backend": status.retrieval_backend if status else "uninitialized",
+        "model": status.active_model if status else None,
+        "model_source": status.model_source if status else None,
+        "is_fine_tuned_legalbert": status.is_fine_tuned_legalbert if status else False,
+        "local_model_weights": status.local_weights_present if status else False,
+        "embedding_dimension": status.embedding_dimension if status else None,
+        "device": status.device if status else None,
+        "fallback_active": status.fallback_active if status else True,
+        "index_compatibility": retriever.index_compatibility if retriever else "not_initialized",
+        "fact_index_compatibility": retriever.fact_index_compatibility if retriever else "not_initialized",
+        "provisions_loaded": len(retriever.provisions) if retriever else 0,
+        "bns_sections_loaded": bns_stats["total_sections"],
+        "cross_references_loaded": len(get_all_cross_references()),
+        "sections_loaded": len(retriever.fact_texts) if retriever else 0,
+        "unique_sections": len({p["section_code"] for p in retriever.provisions if p["act_short"] == "IPC"})
+        if retriever
+        else 0,
+        "llm_configured": llm_client is not None,
+        "llm_provider": llm_provider,
+        "llm_model": llm_model,
+        "top_k": TOP_K,
+        "min_relevance_score": MIN_RELEVANCE_SCORE,
+    }
 
 
 # --- Static Frontend Serving ---
 
-# Mount the entire frontend directory at the root to serve HTML, CSS, and JS
 if FRONTEND_DIR.exists():
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
     print(f"[startup] Static frontend mounted from: {FRONTEND_DIR}")
 
-# ---------------------------------------
-# ENTRY POINT
-# ---------------------------------------
 
 if __name__ == "__main__":
     import uvicorn

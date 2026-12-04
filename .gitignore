@@ -1,5 +1,49 @@
-﻿model.safetensors
+model.safetensors
+pytorch_model.bin
 data/section_embs.npy
+data/section_embs_ids.txt
+data/section_embs_meta.json
+data/provisions_embs.npy
+data/provisions_ids.txt
+data/provisions_index_meta.json
+data/evaluation_results.json
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Virtual environments (never commit these)
+.venv/
+.venv*/
+venv/
+env/
+backend/.venv*/
+backend/venv/
+
+# Local configuration and secrets
 .env
+.env.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# Runtime data
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+*.log
+logs/
+
+# Generated evaluation artifacts
+retrieval_comparison_chart.png

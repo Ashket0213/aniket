@@ -202,7 +202,7 @@ def get_evaluation_data(runtime_status: dict[str, Any] | None = None) -> dict[st
             {"epoch": 5.96, "step": 17500, "loss": 0.1161},
         ],
         "system_config": {
-            "llm": os.getenv("LLM_MODEL", "gemini-2.0-flash"),
+            "llm": os.getenv("LLM_MODEL", "gemini-3.5-flash-lite"),
             "retrieval_method": "Hybrid RRF (Semantic + BM25 + Fact-Pattern Bridge)",
             "min_relevance_score": _env_float("MIN_RELEVANCE_SCORE", 0.35),
             "top_k": _env_int("TOP_K", 5),

@@ -74,7 +74,7 @@ LawBot-2.0/
 
 ### B. Backend API (`backend/main.py` & Modules)
 All core endpoints are implemented in a unified FastAPI server that also mounts `frontend/` at `/`:
-- `POST /legal/query` — Retrieves Top-K (`default 5`) deduplicated IPC sections above the relevance threshold (`0.65` neural / `0.10` TF-IDF), builds grounded context, and generates an explanation via Gemini (`gemini-2.0-flash`) or OpenAI (`gpt-4o-mini`). Returns `answer`, `references`, `retrieval` metadata, and `disclaimer`.
+- `POST /legal/query` — Retrieves Top-K (`default 5`) deduplicated IPC sections above the relevance threshold (`0.65` neural / `0.10` TF-IDF), builds grounded context, and generates an explanation via Gemini (`gemini-3.5-flash-lite`) or OpenAI (`gpt-4o-mini`). Returns `answer`, `references`, `retrieval` metadata, and `disclaimer`.
 - `POST /predict` — Legacy endpoint returning top-3 sections and a single-section explanation (`generate_section_explanation`) for backward compatibility.
 - `POST /documents/analyze` — Accepts `.pdf` uploads, extracts per-page text with PyMuPDF (`fitz`), truncates at 30,000 characters if needed, and prompts Gemini to return structured `summary`, `clauses` (with `High`/`Medium`/`Low` importance), and `metadata` (`document_type`, `parties`, `key_dates`, `jurisdiction`).
 - `GET /lawyers`, `GET /lawyers/filters`, `GET /lawyers/{lawyer_id}` — Dynamic SQLite filtering by specialization, location, and language.

@@ -3,43 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="LawBot 2.0 - Lawyer Connect: Find and connect with verified legal professionals across India based on specialization, location, and language.">
+  <meta name="description" content="LawBot 2.0 - AI-Powered Dynamic Lawyer Connect: Describe your legal issue, get verified advocate recommendations, search profiles, prepare your consultation brief, and submit consent-gated requests.">
   <title>Lawyer Connect — LawBot 2.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="lawlens.css">
   <style>
-    /* Lawyer Connect Page-Specific Refinements */
     .filter-card {
       background-color: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       padding: 1.5rem;
-      margin-bottom: 2rem;
+      margin-bottom: 1.5rem;
     }
 
-    .filter-grid {
+    .filter-grid-adv {
       display: grid;
-      grid-template-columns: repeat(3, 1fr) auto;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 1rem;
-      align-items: flex-end;
+      align-items: end;
     }
 
     @media (max-width: 992px) {
-      .filter-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .filter-actions {
-        grid-column: 1 / -1;
-      }
+      .filter-grid-adv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-
     @media (max-width: 600px) {
-      .filter-grid {
-        grid-template-columns: 1fr;
-      }
+      .filter-grid-adv { grid-template-columns: 1fr; }
     }
 
     .initials-circle {
@@ -59,12 +50,6 @@
       user-select: none;
     }
 
-    .initials-circle-lg {
-      width: 64px;
-      height: 64px;
-      font-size: 1.375rem;
-    }
-
     .lawyer-card {
       display: flex;
       flex-direction: column;
@@ -74,12 +59,11 @@
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       padding: 1.5rem;
-      transition: transform var(--transition-normal), box-shadow var(--transition-normal), border-color var(--transition-normal);
+      transition: transform var(--transition-normal), box-shadow var(--transition-normal);
     }
 
     .lawyer-card:hover {
       transform: translateY(-2px);
-      border-color: var(--border-strong);
       box-shadow: var(--shadow-md);
     }
 
@@ -90,11 +74,7 @@
       margin-bottom: 1rem;
     }
 
-    .lawyer-card-title-group {
-      flex: 1;
-      min-width: 0;
-    }
-
+    .lawyer-card-title-group { flex: 1; min-width: 0; }
     .lawyer-card-name {
       font-size: 1.0625rem;
       font-weight: 700;
@@ -106,75 +86,18 @@
     .lawyer-meta-list {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      margin: 0.75rem 0 1rem 0;
+      gap: 6px;
+      margin: 0.5rem 0 1rem 0;
       font-size: 0.8125rem;
       color: var(--text-muted);
-    }
-
-    .lawyer-meta-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .lawyer-meta-item svg {
-      width: 14px;
-      height: 14px;
-      flex-shrink: 0;
-      color: var(--text-light);
-    }
-
-    .lawyer-profile-preview {
-      font-size: 0.875rem;
-      color: var(--text);
-      line-height: 1.55;
-      margin-bottom: 1.25rem;
-      flex-grow: 1;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
     }
 
     .lawyer-card-footer {
       margin-top: auto;
       padding-top: 1rem;
       border-top: 1px solid var(--border);
-    }
-
-    .status-indicator {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--success);
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background-color: var(--success);
-    }
-
-    /* Modal Accessibility & Display Tweaks */
-    .modal-overlay[hidden] {
-      display: none !important;
-      opacity: 0;
-      visibility: hidden;
-    }
-
-    .modal-overlay:not([hidden]) {
       display: flex;
-    }
-
-    .modal-close-icon {
-      font-size: 1.5rem;
-      line-height: 1;
-      display: block;
-      font-weight: 300;
+      gap: 0.5rem;
     }
   </style>
 </head>
@@ -201,317 +124,557 @@
 
       <nav aria-label="Main Navigation">
         <ul class="navbar-nav">
-          <li class="nav-item">
-            <a href="index.html" class="nav-link">Dashboard</a>
-          </li>
-          <li class="nav-item">
-            <a href="legal-qa.html" class="nav-link">Ask LawBot</a>
-          </li>
-          <li class="nav-item">
-            <a href="document-analysis.html" class="nav-link">Document Analysis</a>
-          </li>
-          <li class="nav-item">
-            <a href="lawyer-connect.html" class="nav-link active" aria-current="page">Lawyer Connect</a>
-          </li>
-          <li class="nav-item">
-            <a href="evaluation.html" class="nav-link">Evaluation</a>
-          </li>
+          <li class="nav-item"><a href="index.html" class="nav-link">Dashboard</a></li>
+          <li class="nav-item"><a href="legal-qa.html" class="nav-link">Ask LawBot</a></li>
+          <li class="nav-item"><a href="document-analysis.html" class="nav-link">Document Analysis</a></li>
+          <li class="nav-item"><a href="lawyer-connect.html" class="nav-link active" aria-current="page">Lawyer Connect</a></li>
+          <li class="nav-item"><a href="evaluation.html" class="nav-link">Evaluation</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <!-- Main Content -->
   <main class="main-content">
     <div class="container">
 
-      <!-- Page Header -->
       <div class="page-header">
         <div>
-          <h1 class="page-title">Lawyer Connect</h1>
-          <p class="page-description">Find legal professionals based on specialization, location, and language.</p>
+          <h1 class="page-title">AI-Powered Dynamic Lawyer Connect</h1>
+          <p class="page-description">Describe your legal concern for AI practice-area matching, explore verified advocate profiles, prepare your consultation brief, and submit consent-gated requests.</p>
+        </div>
+        <div>
+          <button type="button" id="openAdminPortalBtn" class="btn btn-secondary btn-sm">Admin Verification &amp; Import</button>
         </div>
       </div>
 
-      <!-- Filter Section -->
-      <section class="filter-card" aria-label="Lawyer Search and Filtering">
-        <form id="lawyerFilterForm" onsubmit="return false;">
-          <div class="filter-grid">
-            <!-- Specialization Filter -->
-            <div class="form-group mb-0">
-              <label for="filterSpecialization" class="form-label">Specialization</label>
-              <select id="filterSpecialization" class="form-control" aria-label="Filter by specialization">
-                <option value="">All Specializations</option>
-              </select>
-            </div>
+      <!-- Global Consultation Success Notification -->
+      <div id="consultationSuccess" class="alert alert-success mb-6" hidden role="status" style="display:none;">
+        <div class="alert-content">
+          <div class="alert-title">Consultation Request Submitted (Status: Pending)</div>
+          <p id="consultationSuccessMessage" class="mb-0 text-sm"></p>
+        </div>
+      </div>
 
-            <!-- Location Filter -->
-            <div class="form-group mb-0">
-              <label for="filterLocation" class="form-label">Location</label>
-              <select id="filterLocation" class="form-control" aria-label="Filter by location">
-                <option value="">All Locations</option>
-              </select>
-            </div>
+      <!-- SECTION 1: AI LEGAL PROBLEM INTAKE -->
+      <section class="card mb-6" aria-labelledby="aiIntakeHeading">
+        <div class="card-header">
+          <div>
+            <h2 id="aiIntakeHeading" class="card-title">AI Legal Problem Intake &amp; Matching</h2>
+            <p class="text-xs text-muted mt-1 mb-0">Tell us what happened in plain English. AI classifies your issue and recommends only verified advocates matching your needs.</p>
+          </div>
+          <button type="button" id="resetIntakeBtn" class="btn btn-ghost btn-sm">New Intake</button>
+        </div>
+        <div class="card-body">
+          <div class="intake-chip-row mb-3">
+            <button type="button" class="intake-chip" data-intake-example="My landlord is refusing to return my security deposit in Pune.">Security deposit dispute</button>
+            <button type="button" class="intake-chip" data-intake-example="Someone cheated me via an online UPI scam and I need criminal & cyber advice in Bengaluru.">Online UPI fraud</button>
+            <button type="button" class="intake-chip" data-intake-example="My employer terminated my contract without notice or pending salary in Delhi.">Wrongful termination</button>
+            <button type="button" class="intake-chip" data-intake-example="I need help reviewing a commercial software licensing agreement in Mumbai.">Contract review</button>
+          </div>
 
-            <!-- Language Filter -->
-            <div class="form-group mb-0">
-              <label for="filterLanguage" class="form-label">Language</label>
-              <select id="filterLanguage" class="form-control" aria-label="Filter by language">
-                <option value="">All Languages</option>
-              </select>
-            </div>
+          <div id="intakeThread" class="doc-chat-thread mb-3" style="max-height: 240px;" aria-live="polite">
+            <div class="text-sm text-muted">Describe your legal situation below (include city and whether you prefer Video, Phone, or In-Person consultation if known).</div>
+          </div>
 
-            <!-- Actions -->
-            <div class="filter-actions flex gap-2">
-              <button type="button" id="searchLawyers" class="btn btn-primary" aria-label="Apply lawyer filters">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="8"/>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-                <span>Search</span>
-              </button>
-              <button type="button" id="resetFilters" class="btn btn-secondary" title="Reset all search filters" aria-label="Reset all search filters">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                  <path d="M3 3v5h5"/>
-                </svg>
-                <span>Reset</span>
-              </button>
+          <form id="intakeForm" class="mb-4">
+            <div class="flex gap-2 flex-wrap mb-3">
+              <label for="intakeMessageInput" class="visually-hidden">Describe your legal issue</label>
+              <input type="text" id="intakeMessageInput" class="form-control" style="flex: 1; min-width: 240px;" placeholder="Describe your legal problem (e.g., My landlord is refusing to return my security deposit)..." required>
+              <button type="submit" id="intakeSubmitBtn" class="btn btn-primary">Analyze &amp; Match</button>
+            </div>
+            <div class="grid-4">
+              <div class="form-group mb-0">
+                <label for="intakeLocationInput" class="form-label text-xs">City / Location (optional)</label>
+                <input type="text" id="intakeLocationInput" class="form-control" placeholder="e.g., Pune, Mumbai">
+              </div>
+              <div class="form-group mb-0">
+                <label for="intakeSpecInput" class="form-label text-xs">Preferred Specialization (optional)</label>
+                <input type="text" id="intakeSpecInput" class="form-control" placeholder="e.g., Property Law">
+              </div>
+              <div class="form-group mb-0">
+                <label for="intakeUrgencyInput" class="form-label text-xs">Urgency</label>
+                <select id="intakeUrgencyInput" class="form-control">
+                  <option value="">Auto-detect</option>
+                  <option value="Low">Low</option>
+                  <option value="Normal">Normal</option>
+                  <option value="High">High</option>
+                  <option value="Urgent">Urgent</option>
+                </select>
+              </div>
+              <div class="form-group mb-0">
+                <label for="intakeDetailsInput" class="form-label text-xs">Additional Details (optional)</label>
+                <input type="text" id="intakeDetailsInput" class="form-control" placeholder="e.g., Video call, Hindi">
+              </div>
+            </div>
+          </form>
+
+          <!-- Structured Intake Summary & Follow-up Prompts -->
+          <div id="intakeStructuredBox" style="display: none; background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius);" class="p-4">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <strong class="text-sm text-primary">Extracted Problem Profile</strong>
+              <span id="intakeUrgencyBadge" class="badge badge-info">Normal Urgency</span>
+            </div>
+            <p id="intakeProblemSummary" class="text-sm mb-3"></p>
+            <div id="intakeMetaGrid" class="meta-grid mb-3"></div>
+            <div id="intakeKeywordsBox" class="text-xs text-muted mb-2"></div>
+            <div id="intakeNextStepsBox" class="text-xs mb-3"></div>
+            <div id="intakeFollowUpsBox" class="mb-3" style="display: none;"></div>
+            <div class="flex gap-2 flex-wrap items-center">
+              <button type="button" id="findMatchesBtn" class="btn btn-primary btn-sm">Find Verified Advocates</button>
+              <span class="text-xs text-muted">AI classification is for discovery only and is not a formal legal determination.</span>
             </div>
           </div>
-        </form>
+        </div>
       </section>
 
-      <!-- Global Consultation Success Notification (hidden by default) -->
-      <div id="consultationSuccess" class="alert alert-success mb-6" hidden role="alert" style="display:none;">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="20 6 9 17 4 12"/>
-        </svg>
-        <div class="alert-content">
-          <div class="alert-title">Consultation Request Submitted Successfully</div>
-          <p id="consultationSuccessMessage" class="mb-0 text-sm">
-            Your legal consultation inquiry has been forwarded to the advocate. You will be contacted via your provided contact details to confirm the consultation schedule.
-          </p>
+      <!-- SECTION 2: RECOMMENDED VERIFIED ADVOCATES -->
+      <section id="recommendationsSection" class="mb-6" style="display: none;" aria-labelledby="recSectionHeading">
+        <div class="section-header">
+          <div>
+            <h2 id="recSectionHeading" class="section-title">Recommended Verified Advocates</h2>
+            <div id="recommendationSubtitle" class="section-subtitle">Ranked deterministically from verified database records.</div>
+          </div>
         </div>
-      </div>
+        <div id="recommendationsGrid" class="grid-2" aria-live="polite"></div>
+      </section>
 
-      <!-- Results Section -->
+      <!-- SECTION 3: DYNAMIC VERIFIED DIRECTORY SEARCH & FILTERS -->
+      <section class="filter-card" aria-label="Verified Lawyer Search and Filtering">
+        <search>
+          <form id="lawyerFilterForm">
+            <div class="filter-grid-adv mb-3">
+              <div class="form-group mb-0">
+                <label for="filterSearch" class="form-label">Search Name, Firm, or Topic</label>
+                <input type="search" id="filterSearch" class="form-control" placeholder="e.g. Property, Mumbai, Sharma...">
+              </div>
+              <div class="form-group mb-0">
+                <label for="filterSpecialization" class="form-label">Practice Area</label>
+                <select id="filterSpecialization" class="form-control">
+                  <option value="">All Practice Areas</option>
+                </select>
+              </div>
+              <div class="form-group mb-0">
+                <label for="filterLocation" class="form-label">City / State</label>
+                <select id="filterLocation" class="form-control">
+                  <option value="">All Locations</option>
+                </select>
+              </div>
+              <div class="form-group mb-0">
+                <label for="filterLanguage" class="form-label">Language</label>
+                <select id="filterLanguage" class="form-control">
+                  <option value="">All Languages</option>
+                </select>
+              </div>
+              <div class="form-group mb-0">
+                <label for="filterMode" class="form-label">Consultation Mode</label>
+                <select id="filterMode" class="form-control">
+                  <option value="">All Modes</option>
+                  <option value="Video">Video</option>
+                  <option value="Phone">Phone</option>
+                  <option value="In-Person">In-Person</option>
+                </select>
+              </div>
+              <div class="form-group mb-0">
+                <label for="filterMinExp" class="form-label">Min Verified Experience (yrs)</label>
+                <input type="number" id="filterMinExp" class="form-control" min="0" max="60" placeholder="Any">
+              </div>
+              <div class="form-group mb-0">
+                <label for="filterSort" class="form-label">Sort By</label>
+                <select id="filterSort" class="form-control">
+                  <option value="experience_desc">Verified Experience (High to Low)</option>
+                  <option value="experience_asc">Verified Experience (Low to High)</option>
+                  <option value="name_asc">Name (A–Z)</option>
+                  <option value="updated_desc">Recently Updated</option>
+                </select>
+              </div>
+              <div class="form-group mb-0 flex items-center gap-2" style="padding-top: 1.5rem;">
+                <input type="checkbox" id="filterAvailableOnly">
+                <label for="filterAvailableOnly" class="text-sm font-medium mb-0">Maintained availability only</label>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="flex gap-2">
+                <button type="submit" id="searchLawyers" class="btn btn-primary btn-sm">Search Verified Lawyers</button>
+                <button type="button" id="resetFilters" class="btn btn-secondary btn-sm">Reset</button>
+              </div>
+              <span id="unverifiedNoticeText" class="text-xs text-muted"></span>
+            </div>
+          </form>
+        </search>
+      </section>
+
+      <!-- Directory Results -->
       <section class="results-section" aria-labelledby="resultsSectionHeading">
         <div class="section-header">
           <div>
-            <h2 id="resultsSectionHeading" class="section-title">Legal Advocates &amp; Counsel</h2>
+            <h2 id="resultsSectionHeading" class="section-title">Verified Legal Directory</h2>
             <div id="lawyerCount" class="section-subtitle">Loading verified legal professionals...</div>
           </div>
         </div>
 
-        <!-- Lawyer Cards Grid (id='lawyerGrid', class='grid-3') -->
-        <div id="lawyerGrid" class="grid-3" aria-live="polite">
-          <!-- Lawyer cards rendered dynamically by JavaScript -->
+        <div id="lawyerGrid" class="grid-3" aria-live="polite"></div>
+
+        <!-- Pagination -->
+        <div id="lawyerPagination" class="flex items-center justify-center gap-3 mt-6" style="display: none;">
+          <button type="button" id="prevPageBtn" class="btn btn-secondary btn-sm">Previous</button>
+          <span id="pageIndicator" class="text-sm text-muted">Page 1 of 1</span>
+          <button type="button" id="nextPageBtn" class="btn btn-secondary btn-sm">Next</button>
+        </div>
+      </section>
+
+      <!-- SECTION 4: CONSULTATION STATUS TRACKING -->
+      <section class="card mt-6" aria-labelledby="trackStatusHeading">
+        <div class="card-header">
+          <div>
+            <h2 id="trackStatusHeading" class="card-title">Track Consultation Request Status</h2>
+            <p class="text-xs text-muted mt-1 mb-0">Enter your Request ID and matching contact info to check whether your inquiry is Pending, Accepted, Rejected, Completed, or Cancelled.</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <form id="trackStatusForm" class="flex gap-2 flex-wrap items-end">
+            <div class="form-group mb-0" style="min-width: 140px;">
+              <label for="trackRequestId" class="form-label text-xs">Request ID *</label>
+              <input type="number" min="1" id="trackRequestId" class="form-control" placeholder="e.g., 1" required>
+            </div>
+            <div class="form-group mb-0" style="flex: 1; min-width: 220px;">
+              <label for="trackContactInfo" class="form-label text-xs">Contact Info Used *</label>
+              <input type="text" id="trackContactInfo" class="form-control" placeholder="Email or phone entered during submission" required>
+            </div>
+            <button type="submit" id="trackStatusBtn" class="btn btn-secondary btn-sm">Check Status</button>
+          </form>
+          <div id="trackStatusResult" class="mt-3" style="display: none;"></div>
         </div>
       </section>
 
     </div>
   </main>
 
-  <!-- Lawyer Profile Modal (id='lawyerModal', hidden) -->
-  <div id="lawyerModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modalLawyerName">
-    <div class="modal" role="document">
-      <div class="modal-header">
-        <div class="flex items-center gap-3">
-          <div id="modalLawyerAvatar" class="initials-circle" aria-hidden="true">
-            --
-          </div>
-          <div>
-            <h3 id="modalLawyerName" class="modal-title">Lawyer Profile</h3>
-            <span id="modalLawyerSpecialization" class="badge badge-accent mt-1">Specialization</span>
-          </div>
-        </div>
-        <button type="button" class="modal-close" id="closeLawyerModalBtn" aria-label="Close profile modal">
-          <span class="modal-close-icon" aria-hidden="true">&times;</span>
-        </button>
-      </div>
-
-      <div class="modal-body">
-        <!-- Quick Attribute Grid -->
-        <div class="meta-grid mb-4">
-          <div class="meta-item">
-            <span class="meta-label">Experience</span>
-            <span class="meta-value" id="modalLawyerExperience">--</span>
-          </div>
-          <div class="meta-item">
-            <span class="meta-label">Location</span>
-            <span class="meta-value" id="modalLawyerLocation">--</span>
-          </div>
-          <div class="meta-item">
-            <span class="meta-label">Languages</span>
-            <span class="meta-value" id="modalLawyerLanguages">--</span>
-          </div>
-          <div class="meta-item">
-            <span class="meta-label">Availability</span>
-            <div class="status-indicator mt-1" id="modalLawyerAvailabilityWrapper">
-              <span class="status-dot"></span>
-              <span id="modalLawyerAvailability">Available</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- About / Profile Bio -->
-        <div class="mb-4">
-          <h4 style="font-size: 0.9375rem; font-weight: 700; color: var(--primary); margin-bottom: 8px;">Professional Background</h4>
-          <p id="modalLawyerProfile" style="font-size: 0.875rem; color: var(--text); line-height: 1.6; margin: 0;"></p>
-        </div>
-
-        <!-- Contact Information -->
-        <div class="card p-3 mb-2" style="background-color: #fafbfc; border: 1px solid var(--border); padding: 14px 16px;">
-          <h4 style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 6px;">Direct Contact Information</h4>
-          <div id="modalLawyerContact" class="font-mono text-sm text-primary font-semibold">--</div>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" id="dismissLawyerModalBtn">Close</button>
-        <button type="button" class="btn btn-primary" id="requestConsultationFromProfileBtn">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-            <line x1="16" y1="2" x2="16" y2="6"/>
-            <line x1="8" y1="2" x2="8" y2="6"/>
-            <line x1="3" y1="10" x2="21" y2="10"/>
-          </svg>
-          <span>Request Consultation</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Consultation Request Modal (id='consultationModal', hidden) -->
-  <div id="consultationModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="consultationModalTitle">
-    <div class="modal" role="document">
-      <div class="modal-header">
+  <!-- NATIVE DIALOG: Verified Lawyer Profile -->
+  <dialog id="lawyerModal" class="law-dialog" closedby="any" aria-labelledby="modalLawyerName">
+    <div class="modal-header">
+      <div class="flex items-center gap-3">
+        <div id="modalLawyerAvatar" class="initials-circle" aria-hidden="true">--</div>
         <div>
-          <h3 id="consultationModalTitle" class="modal-title">Request Legal Consultation</h3>
-          <p id="consultationModalSubtitle" class="text-xs text-muted mt-1 mb-0">Direct consultation request</p>
+          <h1 id="modalLawyerName" class="modal-title" style="font-size: 1.25rem;">Advocate Profile</h1>
+          <div class="flex gap-2 flex-wrap mt-1">
+            <span id="modalLawyerDesignation" class="badge badge-default">Advocate</span>
+            <span id="modalLawyerVerificationBadge" class="badge badge-success">Verified</span>
+          </div>
         </div>
-        <button type="button" class="modal-close" id="closeConsultationModalBtn" aria-label="Close consultation modal">
-          <span class="modal-close-icon" aria-hidden="true">&times;</span>
-        </button>
+      </div>
+      <button type="button" class="modal-close" id="closeLawyerModalBtn" aria-label="Close profile modal">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <div id="modalLawyerPhotoWrap" class="mb-3" style="display: none;">
+        <img id="modalLawyerPhoto" src="" alt="Advocate photograph" style="max-height: 120px; border-radius: var(--radius); border: 1px solid var(--border);">
       </div>
 
-      <div class="modal-body">
-        <!-- Error Alert -->
-        <div id="consultationModalError" class="alert alert-danger mb-4" hidden role="alert">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
-          <div class="alert-content">
-            <div class="alert-title">Submission Failed</div>
-            <p id="consultationModalErrorText" class="mb-0 text-sm">Please check your details and try again.</p>
-          </div>
+      <div class="meta-grid mb-4">
+        <div class="meta-item">
+          <span class="meta-label">Practice Areas</span>
+          <span class="meta-value" id="modalLawyerSpecialization">—</span>
         </div>
+        <div class="meta-item">
+          <span class="meta-label">Location</span>
+          <span class="meta-value" id="modalLawyerLocation">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Law Firm</span>
+          <span class="meta-value" id="modalLawyerFirm">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Verified Experience</span>
+          <span class="meta-value" id="modalLawyerExperience">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Qualifications</span>
+          <span class="meta-value" id="modalLawyerQualifications">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Languages</span>
+          <span class="meta-value" id="modalLawyerLanguages">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Consultation Modes</span>
+          <span class="meta-value" id="modalLawyerModes">—</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Consultation Fee</span>
+          <span class="meta-value" id="modalLawyerFee">—</span>
+        </div>
+      </div>
 
-        <!-- Consultation Form -->
-        <form id="consultationForm">
-          <!-- Hidden lawyer_id field -->
-          <input type="hidden" id="consultationLawyerId" name="lawyer_id" value="">
+      <div class="mb-4">
+        <h2 style="font-size: 0.9375rem; font-weight: 700; color: var(--primary); margin-bottom: 6px;">Professional Background</h2>
+        <p id="modalLawyerProfile" class="text-sm" style="line-height: 1.6; margin: 0;"></p>
+      </div>
 
-          <!-- Name (text input, required) -->
-          <div class="form-group">
-            <label for="consultationName" class="form-label">Full Name <span class="required" aria-hidden="true">*</span></label>
-            <input type="text" id="consultationName" name="name" class="form-control" placeholder="e.g. Ramesh Kulkarni" required>
-          </div>
+      <div class="mb-4">
+        <h2 style="font-size: 0.9375rem; font-weight: 700; color: var(--primary); margin-bottom: 6px;">Maintained Availability</h2>
+        <div id="modalLawyerAvailability" class="text-sm text-muted"></div>
+      </div>
 
-          <!-- Legal Issue (text input, required) -->
-          <div class="form-group">
-            <label for="consultationLegalIssue" class="form-label">Legal Issue <span class="required" aria-hidden="true">*</span></label>
-            <input type="text" id="consultationLegalIssue" name="legal_issue" class="form-control" placeholder="e.g. Commercial Lease Dispute, IPC Section 420 Defense" required>
-          </div>
-
-          <div class="grid-2">
-            <!-- Preferred Language (select) -->
-            <div class="form-group">
-              <label for="consultationLanguage" class="form-label">Preferred Language</label>
-              <select id="consultationLanguage" name="preferred_language" class="form-control">
-                <option value="English">English</option>
-                <option value="Hindi">Hindi</option>
-                <option value="Marathi">Marathi</option>
-                <option value="Tamil">Tamil</option>
-                <option value="Telugu">Telugu</option>
-                <option value="Bengali">Bengali</option>
-                <option value="Gujarati">Gujarati</option>
-                <option value="Kannada">Kannada</option>
-                <option value="Malayalam">Malayalam</option>
-                <option value="Punjabi">Punjabi</option>
-              </select>
-            </div>
-
-            <!-- Preferred Date (date input) -->
-            <div class="form-group">
-              <label for="consultationDate" class="form-label">Preferred Date</label>
-              <input type="date" id="consultationDate" name="preferred_date" class="form-control">
-            </div>
-          </div>
-
-          <!-- Contact Information (text input, required) -->
-          <div class="form-group">
-            <label for="consultationContact" class="form-label">Contact Information <span class="required" aria-hidden="true">*</span></label>
-            <input type="text" id="consultationContact" name="contact_info" class="form-control" placeholder="Email address or phone number (e.g. ramesh@example.com / +91 98765 43210)" required>
-            <p class="form-hint">The advocate's office will use this contact method to reach you directly.</p>
-          </div>
-
-          <!-- Short Description (textarea) -->
-          <div class="form-group">
-            <label for="consultationDescription" class="form-label">Short Description</label>
-            <textarea id="consultationDescription" name="description" class="form-control" rows="3" placeholder="Briefly outline relevant facts, case background, or specific questions for the advocate..."></textarea>
-          </div>
-
-          <!-- Form Action Buttons -->
-          <div class="modal-footer" style="padding: 1.25rem 0 0 0; background: transparent; border-top: 1px solid var(--border); margin-top: 1.25rem;">
-            <button type="button" class="btn btn-secondary" id="cancelConsultationBtn">Cancel</button>
-            <button type="submit" id="submitConsultationBtn" class="btn btn-primary">
-              <span id="submitBtnText">Submit Request</span>
-              <span id="submitBtnSpinner" class="spinner spinner-sm spinner-white" style="display: none;" aria-hidden="true"></span>
-            </button>
-          </div>
-        </form>
+      <div class="card p-3" style="background: #f8fafc; border: 1px solid var(--border);">
+        <div class="text-xs font-bold text-muted mb-1">PUBLIC CONTACT &amp; SOURCE PROVENANCE</div>
+        <div id="modalLawyerContact" class="font-mono text-xs text-primary mb-1">—</div>
+        <div id="modalLawyerProvenance" class="text-xs text-muted"></div>
       </div>
     </div>
-  </div>
 
-  <!-- Disclaimer Footer -->
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="dismissLawyerModalBtn">Close</button>
+      <button type="button" class="btn btn-primary" id="requestConsultationFromProfileBtn">Prepare Consultation Request</button>
+    </div>
+  </dialog>
+
+  <!-- NATIVE DIALOG: AI Consultation Preparation & Consent Request -->
+  <dialog id="consultationModal" class="law-dialog" closedby="any" aria-labelledby="consultationModalTitle">
+    <div class="modal-header">
+      <div>
+        <h1 id="consultationModalTitle" class="modal-title" style="font-size: 1.25rem;">Prepare &amp; Submit Consultation Request</h1>
+        <p id="consultationModalSubtitle" class="text-xs text-muted mt-1 mb-0">Request status remains Pending until accepted by the advocate/administrator.</p>
+      </div>
+      <button type="button" class="modal-close" id="closeConsultationModalBtn" aria-label="Close consultation modal">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <div id="consultationModalError" class="alert alert-danger mb-4" hidden role="alert" style="display: none;">
+        <div class="alert-content">
+          <div class="alert-title">Submission Error</div>
+          <p id="consultationModalErrorText" class="mb-0 text-sm"></p>
+        </div>
+      </div>
+
+      <form id="consultationForm">
+        <input type="hidden" id="consultationLawyerId" name="lawyer_id" value="">
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="consultationName" class="form-label">Full Name <span class="required">*</span></label>
+            <input type="text" id="consultationName" name="name" class="form-control" autocomplete="name" required data-error="errConsultName">
+            <div id="errConsultName" class="field-error-msg">Please enter your full name.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="consultationContact" class="form-label">Contact Info (Email or Phone) <span class="required">*</span></label>
+            <input type="text" id="consultationContact" name="contact_info" class="form-control" placeholder="email@example.com or +91 ..." required data-error="errConsultContact">
+            <div id="errConsultContact" class="field-error-msg">Please enter a valid phone number or email.</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="consultationLegalIssue" class="form-label">Legal Issue <span class="required">*</span></label>
+          <input type="text" id="consultationLegalIssue" name="legal_issue" class="form-control" required data-error="errConsultIssue">
+          <div id="errConsultIssue" class="field-error-msg">Please summarize your legal issue.</div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="consultationMode" class="form-label">Consultation Mode</label>
+            <select id="consultationMode" name="consultation_mode" class="form-control">
+              <option value="Video">Video</option>
+              <option value="Phone">Phone</option>
+              <option value="In-Person">In-Person</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="consultationLanguage" class="form-label">Preferred Language</label>
+            <select id="consultationLanguage" name="preferred_language" class="form-control">
+              <option value="English">English</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Marathi">Marathi</option>
+              <option value="Tamil">Tamil</option>
+              <option value="Telugu">Telugu</option>
+              <option value="Bengali">Bengali</option>
+              <option value="Gujarati">Gujarati</option>
+              <option value="Kannada">Kannada</option>
+              <option value="Malayalam">Malayalam</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="consultationDate" class="form-label">Preferred Date</label>
+            <input type="date" id="consultationDate" name="preferred_date" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="consultationDescription" class="form-label">Facts &amp; Timeline</label>
+          <textarea id="consultationDescription" name="description" class="form-control" rows="3" placeholder="Outline relevant facts, key dates, and questions..."></textarea>
+        </div>
+
+        <div class="mb-3">
+          <button type="button" id="prepareBriefBtn" class="btn btn-secondary btn-sm">Generate AI Case Preparation Brief</button>
+        </div>
+
+        <div id="preparedBriefBox" class="p-3 mb-3" style="display: none; background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius);">
+          <div class="text-xs font-bold text-primary mb-2">EDITABLE CASE SUMMARY FOR ADVOCATE REVIEW</div>
+          <div class="form-group mb-2">
+            <label for="briefConcernInput" class="form-label text-xs">Legal Concern</label>
+            <input type="text" id="briefConcernInput" class="form-control">
+          </div>
+          <div class="form-group mb-2">
+            <label for="briefFactsInput" class="form-label text-xs">Facts Provided</label>
+            <textarea id="briefFactsInput" class="form-control" rows="2"></textarea>
+          </div>
+          <div class="form-group mb-2">
+            <label for="briefQuestionsInput" class="form-label text-xs">Key Questions (one per line)</label>
+            <textarea id="briefQuestionsInput" class="form-control" rows="2"></textarea>
+          </div>
+          <div class="form-group mb-0">
+            <label for="briefDocsInput" class="form-label text-xs">Documents to Bring (one per line)</label>
+            <textarea id="briefDocsInput" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+
+        <div class="form-group p-3" style="background: #fffbeb; border: 1px solid var(--warning-border); border-radius: var(--radius);">
+          <div class="flex items-start gap-2">
+            <input type="checkbox" id="consultationConsent" name="consent_given" required style="margin-top: 3px;">
+            <label for="consultationConsent" class="text-xs mb-0">
+              <strong>Explicit Consent:</strong> I have reviewed my consultation summary and approve sharing my inquiry and contact details with the selected advocate/administrator. I understand the request stays <strong>Pending</strong> until accepted.
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="padding: 1rem 0 0 0; background: transparent; border-top: 1px solid var(--border);">
+          <button type="button" class="btn btn-secondary" id="cancelConsultationBtn">Cancel</button>
+          <button type="submit" id="submitConsultationBtn" class="btn btn-primary">
+            <span id="submitBtnText">Submit Consultation Request</span>
+            <span id="submitBtnSpinner" class="spinner spinner-sm spinner-white" style="display: none;" aria-hidden="true"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- NATIVE DIALOG: Administrator Verification, Source Ingestion & Consultation Management -->
+  <dialog id="adminModal" class="law-dialog law-dialog-wide" closedby="any" aria-labelledby="adminModalTitle">
+    <div class="modal-header">
+      <div>
+        <h1 id="adminModalTitle" class="modal-title" style="font-size: 1.25rem;">Administrator Verification &amp; Source Portal</h1>
+        <p class="text-xs text-muted mt-1 mb-0">Protected workflow to verify advocate profiles, import CSV / permitted sources, and review pending consultation requests.</p>
+      </div>
+      <button type="button" class="modal-close" id="closeAdminModalBtn" aria-label="Close admin portal">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="flex gap-2 flex-wrap items-end mb-4 p-3" style="background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius);">
+        <div class="form-group mb-0" style="flex: 1; min-width: 220px;">
+          <label for="adminTokenInput" class="form-label">Administrator Token (<code>LAWYER_ADMIN_TOKEN</code>)</label>
+          <input type="password" id="adminTokenInput" class="form-control" placeholder="Enter admin token">
+        </div>
+        <button type="button" id="adminUnlockBtn" class="btn btn-primary btn-sm">Load Admin Data</button>
+      </div>
+
+      <div id="adminPortalError" class="alert alert-danger mb-4" style="display: none;" role="alert">
+        <div class="alert-content">
+          <div class="alert-title">Administrator Action Notice</div>
+          <div id="adminPortalErrorText" class="text-sm"></div>
+        </div>
+      </div>
+
+      <div id="adminWorkspace" style="display: none;">
+        <div class="tab-bar">
+          <button type="button" class="tab-btn active" data-admin-tab="adminVerifyPanel">Verify Advocates</button>
+          <button type="button" class="tab-btn" data-admin-tab="adminCreateImportPanel">Add / Import / Inspect Source</button>
+          <button type="button" class="tab-btn" data-admin-tab="adminConsultPanel">Consultation Requests</button>
+        </div>
+
+        <div id="adminVerifyPanel" class="admin-tab-panel">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <label for="admFilterStatus" class="text-xs font-semibold text-muted mb-0">Filter Verification Status:</label>
+            <select id="admFilterStatus" class="form-control" style="max-width: 240px;">
+              <option value="">All Statuses</option>
+              <option value="Pending Verification">Pending Verification</option>
+              <option value="Verified">Verified</option>
+              <option value="Needs Reverification">Needs Reverification</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+          <div id="adminLawyersList" class="flex flex-col gap-3"></div>
+        </div>
+
+        <div id="adminCreateImportPanel" class="admin-tab-panel" hidden>
+          <div class="grid-2">
+            <form id="adminCreateLawyerForm" class="card p-4">
+              <h2 class="text-base font-bold mb-3">Manual Verified / Pending Entry</h2>
+              <div class="form-group"><label for="admName" class="form-label">Full Name *</label><input id="admName" class="form-control" required></div>
+              <div class="form-group"><label for="admAreas" class="form-label">Practice Areas (comma-separated) *</label><input id="admAreas" class="form-control" placeholder="Property Law, Civil Law" required></div>
+              <div class="grid-2">
+                <div class="form-group"><label for="admCity" class="form-label">City</label><input id="admCity" class="form-control"></div>
+                <div class="form-group"><label for="admState" class="form-label">State</label><input id="admState" class="form-control"></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label for="admFirm" class="form-label">Law Firm</label><input id="admFirm" class="form-control"></div>
+                <div class="form-group"><label for="admExp" class="form-label">Experience (Years)</label><input id="admExp" type="number" min="0" class="form-control" value="0"></div>
+              </div>
+              <div class="form-group"><label for="admSourceUrl" class="form-label">Official Profile / Verification URL</label><input id="admSourceUrl" type="url" class="form-control" placeholder="https://..."></div>
+              <div class="form-group"><label for="admStatus" class="form-label">Initial Verification Status</label>
+                <select id="admStatus" class="form-control">
+                  <option value="Pending Verification">Pending Verification</option>
+                  <option value="Verified">Verified</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Save Advocate Record</button>
+            </form>
+
+            <div class="flex flex-col gap-4">
+              <form id="adminCsvImportForm" class="card p-4">
+                <h2 class="text-base font-bold mb-2">CSV Import (Starts Pending Verification)</h2>
+                <div class="form-group">
+                  <label for="admCsvText" class="form-label text-xs">Headers: name,designation,practice_areas,city,state,law_firm,languages,consultation_modes,profile_url</label>
+                  <textarea id="admCsvText" class="form-control" rows="4" placeholder="name,designation,practice_areas,city,state,profile_url"></textarea>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">Import CSV</button>
+                <div id="admCsvResult" class="text-xs mt-2" style="display: none;"></div>
+              </form>
+
+              <form id="adminInspectSourceForm" class="card p-4">
+                <h2 class="text-base font-bold mb-2">Inspect External Source URL</h2>
+                <div class="form-group">
+                  <label for="admInspectType" class="form-label">Source Type</label>
+                  <select id="admInspectType" class="form-control">
+                    <option value="law_firm_website">Public Law Firm URL (JSON-LD)</option>
+                    <option value="bar_directory">Bar Directory Policy Audit</option>
+                    <option value="authorized_directory_api">Authorized JSON Directory API</option>
+                  </select>
+                </div>
+                <div class="form-group"><label for="admInspectUrl" class="form-label">Source URL</label><input id="admInspectUrl" type="url" class="form-control" placeholder="https://..."></div>
+                <button type="submit" class="btn btn-secondary btn-sm">Inspect Permissions</button>
+                <pre id="admInspectResult" class="text-xs mt-2" style="white-space: pre-wrap; margin-bottom: 0;"></pre>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div id="adminConsultPanel" class="admin-tab-panel" hidden>
+          <div id="adminConsultationsList" class="flex flex-col gap-3"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <footer class="footer">
     <div class="container">
       <div class="disclaimer-box mb-4">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10"/>
-          <line x1="12" y1="16" x2="12" y2="12"/>
-          <line x1="12" y1="8" x2="12.01" y2="8"/>
-        </svg>
         <div>
-          LawBot 2.0 provides AI-generated legal information for educational and informational purposes and is not a substitute for advice from a qualified legal professional. Lawyer directory listings and consultation scheduling facilitate initial inquiries with independent advocates.
+          LawBot 2.0 provides AI-assisted legal intake and verified directory discovery for informational purposes only and is not a substitute for advice from a qualified advocate.
         </div>
       </div>
-
       <div class="footer-inner">
-        <div class="footer-copy">
-          &copy; 2025 LawBot 2.0 &bull; AI-Powered Legal Assistance
-        </div>
+        <div class="footer-copy">&copy; 2026 LawBot 2.0 &bull; AI-Powered Legal Assistance</div>
         <div class="footer-links">
-          <a href="index.html">Dashboard</a>
-          &bull;
-          <a href="legal-qa.html">Ask LawBot</a>
-          &bull;
-          <a href="document-analysis.html">Document Analysis</a>
-          &bull;
-          <a href="lawyer-connect.html">Lawyer Connect</a>
-          &bull;
+          <a href="index.html">Dashboard</a> &bull;
+          <a href="legal-qa.html">Ask LawBot</a> &bull;
+          <a href="document-analysis.html">Document Analysis</a> &bull;
+          <a href="lawyer-connect.html">Lawyer Connect</a> &bull;
           <a href="evaluation.html">Evaluation</a>
         </div>
       </div>
     </div>
   </footer>
 
-  <!-- Scripts -->
   <script src="lawlens.js"></script>
 </body>
 </html>

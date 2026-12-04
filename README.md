@@ -52,6 +52,84 @@ pipeline_tag: sentence-similarity
 library_name: sentence-transformers
 ---
 
+## LawBot 2.0 (Phase 2 — IPC & BNS 2023 Hybrid RAG)
+
+LawBot 2.0 (LawLens) is an AI-powered Indian legal assistance platform supporting **both** the **Indian Penal Code (IPC), 1860** and the **Bharatiya Nyaya Sanhita (BNS), 2023** through hybrid retrieval, verified IPC–BNS cross-referencing, citation-grounded RAG Q&A, PDF document analysis, lawyer discovery, and retrieval benchmarking.
+
+### Architecture Overview
+
+- **Model Loader (`backend/model_loader.py`):** Detects local fine-tuned LegalBERT weights (`model.safetensors` / `pytorch_model.bin`, 768-dim `BertModel`), validates embedding dimensions and architecture, supports CPU / Apple Silicon MPS / CUDA, and falls back transparently to `all-MiniLM-L6-v2` (384-dim) or `TfidfVectorizer`. Never mixes embeddings from different models—indexes are stamped with model provenance metadata and rebuilt automatically when the active model changes.
+- **Statutory Knowledge Base:**
+  - **IPC (`backend/legal_sections.py`, `data/sections_clean.csv`):** Preserves 46 IPC section metadata records and 23,981 cleaned fact-pattern rows.
+  - **BNS 2023 (`backend/bns_sections.py`, `data/bns_2023.json`):** All **358 enacted sections** across 20 chapters extracted verbatim from the official Gazette of India Act No. 45 of 2023 (`CG-DL-E-25122023-250883` / [India Code](https://www.indiacode.nic.in/handle/123456789/20062)).
+  - **IPC–BNS Cross-Reference (`backend/cross_reference.py`, `data/ipc_bns_mapping.json`):** 59 verified bidirectional mappings covering `one_to_one`, `one_to_many`, `many_to_one`, `substantially_modified`, and `no_direct_equivalent` provisions, plus BNS Section 358 repeal-and-savings context.
+- **Hybrid Retrieval Engine (`backend/retrieval.py`):** Combines query analysis (act/section/cross-reference detection), dense semantic similarity over statutory provisions, `BM25Okapi` keyword search, symmetric colloquial fact-pattern projection (bridged via IPC–BNS cross-reference), **Reciprocal Rank Fusion (RRF)**, optional cross-encoder reranking, and duplicate removal.
+- **Grounded Legal RAG (`backend/rag.py`, `backend/llm_client.py`):** Produces structured 8-section legal explanations (`A`–`H`) grounded strictly in retrieved statutory text, with a deterministic statutory fallback when no LLM API key is configured and post-generation citation verification.
+- **Frontend (`frontend/`):** Single-controller pages (`index.html`, `legal-qa.html` with IPC/BNS/Both act selector & cross-references, `document-analysis.html`, `lawyer-connect.html`, `evaluation.html` with Phase 2 strategy comparison).
+
+### Installation & Running
+
+**Requirements:** Python 3.11 or 3.12.
+
+```bash
+cd LawBot-2.0
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+cp .env.example .env      # add GEMINI_API_KEY or OPENAI_API_KEY (optional)
+python -m backend.main    # serves API + UI at http://127.0.0.1:8000
+```
+
+### API Endpoints
+
+- `GET /health` – Readiness, active embedding model, `is_fine_tuned_legalbert`, device, index compatibility, BNS/IPC counts, and LLM configuration
+- `POST /legal/query` – Grounded Hybrid RAG legal Q&A (`{"query": "...", "act": "Both|IPC|BNS", "mode": "hybrid|semantic|bm25", "top_k": 5}`)
+- `GET /legal/sections` – Filter/search indexed IPC & BNS statutory provisions (`act`, `search`, `chapter`, `limit`, `offset`)
+- `GET /legal/sections/{act}/{section_number}` – Detailed provision with IPC–BNS cross-reference and BNS Section 358 historical note
+- `GET /legal/cross-reference/{ipc_section}` – Verified IPC-to-BNS mapping and legal change summary
+- `GET /legal/bns/{section_number}` – BNS 2023 section details with reverse IPC correspondences
+- `POST /documents/analyze` – PDF text extraction, summary, and clause analysis (supports Gemini & OpenAI keys)
+- `GET /lawyers`, `GET /lawyers/filters`, `GET /lawyers/{lawyer_id}`, `POST /consultations`, `GET /consultations` – Lawyer directory & consultations
+- `GET /evaluation/data` – Historical LegalBERT report + Phase 2 multi-approach benchmark comparison
+- `POST /predict` – Legacy IPC prediction endpoint preserved for backward compatibility
+
+### Model Weights & Fallback Behavior
+
+The fine-tuned weights (`model.safetensors` or `pytorch_model.bin`) are **not** committed to git. Without them, the system transparently uses `sentence-transformers/all-MiniLM-L6-v2` (384-dim) or `TfidfVectorizer` and marks `is_fine_tuned_legalbert: false`. Place fine-tuned 768-dim weights in the repository root (or set `LEGALBERT_MODEL_PATH`) and restart to automatically rebuild the 768-dim index.
+
+### Configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | – | Gemini key for RAG explanations and PDF analysis |
+| `OPENAI_API_KEY` | – | OpenAI key (used when Gemini key is absent) |
+| `LLM_MODEL` | `gemini-2.0-flash` | LLM model name |
+| `LEGALBERT_MODEL_PATH` | repo root | Directory containing fine-tuned LegalBERT weights |
+| `EMBEDDING_MODEL` | – | Optional Hugging Face / local SentenceTransformer override |
+| `EMBEDDING_DEVICE` | `auto` | Execution device (`auto`, `cpu`, `mps`, `cuda`) |
+| `TOP_K` | `5` | Sections returned per query |
+| `SEMANTIC_WEIGHT` | `1.0` | RRF weight for semantic ranking |
+| `BM25_WEIGHT` | `1.0` | RRF weight for BM25 keyword ranking |
+| `FACT_PATTERN_WEIGHT` | `0.9` | RRF weight for fact-pattern bridge |
+| `ENABLE_CROSS_ENCODER` | `false` | Optional cross-encoder reranking toggle |
+
+### Evaluation & Testing
+
+```bash
+pip install -r requirements-dev.txt
+python run_evaluation.py   # generates data/evaluation_results.json & retrieval_comparison_chart.png
+pytest -v                  # runs the automated unit & API test suite
+```
+
+### Authoritative Legal Sources & Limitations
+
+- **BNS 2023 Statutory Text:** Extracted directly from *The Bharatiya Nyaya Sanhita, 2023* (Act No. 45 of 2023), Gazette of India Extraordinary (`CG-DL-E-25122023-250883`) / [India Code](https://www.indiacode.nic.in/handle/123456789/20062).
+- **IPC–BNS Correspondence:** Verified against BNS 2023 statutory text, BNS Section 358 (Repeal and Savings), and Ministry of Home Affairs / BPR&D comparative guidance.
+- **Current Limitations:** Fine-tuned LegalBERT weights are not bundled in git (Phase 2 LegalBERT evaluation remains pending until weights are provided); IPC statutory coverage currently indexes the 45 unique sections present in the training corpus (while BNS covers all 358 enacted sections); Document Analysis evaluation metrics (`ROUGE`, clause P/R) remain `N/A` pending a labelled contract dataset.
+
+---
+
 # SentenceTransformer based on nlpaueb/legal-bert-base-uncased
 
 This is a [sentence-transformers](https://www.SBERT.net) model finetuned from [nlpaueb/legal-bert-base-uncased](https://huggingface.co/nlpaueb/legal-bert-base-uncased). It maps sentences & paragraphs to a 768-dimensional dense vector space and can be used for semantic textual similarity, semantic search, paraphrase mining, text classification, clustering, and more.

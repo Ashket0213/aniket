@@ -20,13 +20,86 @@
     }
 
     .chat-header {
-      padding: 1rem 1.5rem;
+      padding: 0.9rem 1.5rem;
       background: var(--primary);
       color: #fff;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 0.75rem;
       flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .act-selector-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: rgba(255,255,255,0.12);
+      padding: 0.25rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .act-selector-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.85);
+      padding: 0 0.5rem;
+    }
+
+    .act-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255,255,255,0.85);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .act-btn.active {
+      background: #fff;
+      color: var(--primary);
+    }
+
+    .chat-ref-meta-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 0.45rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .chat-ref-xref {
+      margin-top: 0.5rem;
+      padding: 0.5rem 0.65rem;
+      background: #eef4ff;
+      border-left: 3px solid #2563eb;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      color: #1e3a8a;
+      line-height: 1.45;
+    }
+
+    .chat-grounding-notice {
+      margin-top: 0.65rem;
+      padding: 0.5rem 0.75rem;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: #92400e;
     }
 
     .chat-header-icon {
@@ -366,14 +439,23 @@
 
     <!-- Chat Header -->
     <div class="chat-header">
-      <div class="chat-header-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3v18"/><path d="M5 7l7-4 7 4"/><path d="M5 7v2l7 4 7-4V7"/><path d="M4 21h16"/>
-        </svg>
+      <div class="chat-header-left">
+        <div class="chat-header-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18"/><path d="M5 7l7-4 7 4"/><path d="M5 7v2l7 4 7-4V7"/><path d="M4 21h16"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Ask LawBot</h1>
+          <p>Hybrid RAG legal Q&amp;A grounded in IPC (1860) &amp; BNS (2023) statutory provisions</p>
+        </div>
       </div>
-      <div>
-        <h1>Ask LawBot</h1>
-        <p>AI-powered legal Q&A grounded in Indian Penal Code provisions</p>
+
+      <div class="act-selector-group" role="group" aria-label="Select Applicable Legal Act">
+        <span class="act-selector-label">Act:</span>
+        <button type="button" class="act-btn active" data-act="Both" onclick="setSelectedAct('Both', this)">Both</button>
+        <button type="button" class="act-btn" data-act="IPC" onclick="setSelectedAct('IPC', this)">IPC</button>
+        <button type="button" class="act-btn" data-act="BNS" onclick="setSelectedAct('BNS', this)">BNS 2023</button>
       </div>
     </div>
 
@@ -382,14 +464,14 @@
       <div class="chat-welcome" id="chatWelcome">
         <h2>Welcome to Ask LawBot</h2>
         <p>
-          Ask any legal question and receive AI-assisted explanations grounded in relevant legal provisions retrieved by our fine-tuned LegalBERT model.
+          Ask any legal question across the Indian Penal Code (IPC) and Bharatiya Nyaya Sanhita (BNS), 2023, and receive citation-grounded explanations with IPC–BNS cross-references.
         </p>
         <p style="font-size: 0.82rem; color: var(--text-muted);">Try one of these examples:</p>
         <div class="chat-welcome-suggestions">
-          <button class="suggestion-chip" onclick="useSuggestion(this)">What are the legal consequences of causing death by negligence?</button>
-          <button class="suggestion-chip" onclick="useSuggestion(this)">What happens if someone is caught stealing?</button>
-          <button class="suggestion-chip" onclick="useSuggestion(this)">What is the punishment for forgery?</button>
-          <button class="suggestion-chip" onclick="useSuggestion(this)">Can a person be charged for criminal intimidation?</button>
+          <button class="suggestion-chip" onclick="useSuggestion(this)">What is the BNS equivalent of IPC Section 420?</button>
+          <button class="suggestion-chip" onclick="useSuggestion(this)">I purchased a mobile phone online for ₹25,000, but the seller took the money and never delivered the product.</button>
+          <button class="suggestion-chip" onclick="useSuggestion(this)">Explain BNS Section 318.</button>
+          <button class="suggestion-chip" onclick="useSuggestion(this)">What are the legal consequences of causing death by rash and negligent driving?</button>
         </div>
       </div>
     </div>
@@ -422,6 +504,14 @@
     (function () {
       "use strict";
       const API_BASE = "";
+      let selectedAct = "Both";
+
+      window.setSelectedAct = function (act, btn) {
+        selectedAct = act || "Both";
+        document.querySelectorAll(".act-btn").forEach(function (el) {
+          el.classList.toggle("active", el === btn);
+        });
+      };
 
       function escapeHtml(text) {
         const div = document.createElement("div");
@@ -434,7 +524,10 @@
         return text
           .split(/\n\n+/)
           .map(function (p) {
-            return "<p>" + escapeHtml(p.trim()).replace(/\n/g, "<br>") + "</p>";
+            var trimmed = p.trim();
+            var html = escapeHtml(trimmed).replace(/\n/g, "<br>");
+            html = html.replace(/^([A-H]\.\s+[^<]+)/, "<strong>$1</strong>");
+            return "<p>" + html + "</p>";
           })
           .join("");
       }
@@ -483,7 +576,7 @@
         if (el) el.remove();
       }
 
-      function addBotMessage(answer, references) {
+      function addBotMessage(answer, references, meta) {
         removeTypingIndicator();
 
         var msg = document.createElement("div");
@@ -493,29 +586,75 @@
         content += '<div class="message-content">';
         content += formatAnswer(answer);
 
+        // Grounding & model transparency notice
+        if (meta && meta.retrieval) {
+          var ret = meta.retrieval;
+          var modelLabel = ret.is_fine_tuned_legalbert
+            ? "LegalBERT (768d)"
+            : (ret.model ? ret.model.split("/").pop() + " + BM25" : "TF-IDF + BM25");
+          var statusNote =
+            meta.grounding_status === "deterministic_statutory_fallback"
+              ? "Deterministic statutory grounding (LLM API key not configured)"
+              : meta.grounding_status === "no_relevant_sections"
+              ? "No sufficiently relevant statutory sections found"
+              : "Citation-grounded explanation";
+          content +=
+            '<div class="chat-grounding-notice">' +
+            "<strong>Retrieval:</strong> " + escapeHtml(modelLabel) +
+            " &middot; <strong>Act Filter:</strong> " + escapeHtml(ret.act_filter || selectedAct) +
+            " &middot; <strong>Status:</strong> " + escapeHtml(statusNote) +
+            "</div>";
+        }
+
         // Add reference cards
         if (references && references.length > 0) {
           content += '<div class="chat-references">';
-          content += '<div style="font-weight:600;font-size:0.88rem;color:var(--primary);margin-bottom:0.25rem;">Relevant Legal Provisions</div>';
+          content += '<div style="font-weight:600;font-size:0.88rem;color:var(--primary);margin-bottom:0.25rem;">Retrieved Legal Provisions</div>';
 
           references.forEach(function (ref) {
-            var sectionLabel = ref.section || ref.section_code || "Unknown";
+            var sectionLabel = ref.section || ref.section_number || ref.section_code || "Unknown";
             var actLabel = ref.act || "Indian Penal Code";
-            var titleLabel = ref.title ? " — " + escapeHtml(ref.title) : "";
+            var titleLabel = ref.title ? " — " + ref.title : "";
 
             content += '<div class="chat-ref-card">';
             content += '<div class="chat-ref-header">';
             content += '<span class="chat-ref-section">Section ' + escapeHtml(sectionLabel) + escapeHtml(titleLabel) + "</span>";
-            content += '<span class="chat-ref-act">' + escapeHtml(actLabel) + "</span>";
+            content += '<span class="badge badge-default" style="font-size:0.72rem;">' + escapeHtml(actLabel) + "</span>";
             content += "</div>";
 
             if (ref.legal_text) {
-              content += '<div class="chat-ref-legal-text">' + escapeHtml(ref.legal_text) + "</div>";
+              var excerpt = ref.legal_text.length > 480 ? ref.legal_text.slice(0, 480) + "..." : ref.legal_text;
+              content += '<div class="chat-ref-legal-text">' + escapeHtml(excerpt) + "</div>";
             }
 
-            content += '<div class="chat-ref-score">';
+            if (ref.matched_fact_pattern) {
+              content += '<div style="margin-top:0.4rem;font-size:0.78rem;color:var(--text-muted);"><strong>Similar Fact Pattern:</strong> ' + escapeHtml(ref.matched_fact_pattern) + "</div>";
+            }
+
+            // Cross-reference details
+            var xref = ref.cross_reference;
+            if (xref) {
+              if (xref.direction === "IPC_to_BNS") {
+                var bnsTargets = (xref.bns_sections && xref.bns_sections.length) ? "BNS " + xref.bns_sections.join(", ") : "No direct BNS equivalent";
+                content += '<div class="chat-ref-xref"><strong>IPC &rarr; BNS Cross-Reference:</strong> ' + escapeHtml(bnsTargets) + " (" + escapeHtml(xref.relationship_type) + ") — " + escapeHtml(xref.explanation || "") + "</div>";
+              } else if (xref.direction === "BNS_to_IPC" && xref.mapped_ipc_sections && xref.mapped_ipc_sections.length) {
+                var ipcTargets = xref.mapped_ipc_sections.map(function (m) { return "IPC " + m.ipc_section; }).join(", ");
+                content += '<div class="chat-ref-xref"><strong>Historical IPC Correspondence:</strong> ' + escapeHtml(ipcTargets) + " — " + escapeHtml(xref.mapped_ipc_sections[0].explanation || "") + "</div>";
+              }
+            }
+
+            content += '<div class="chat-ref-meta-row">';
             content += confidenceBadge(ref.confidence);
-            content += '<span style="font-size:0.78rem;color:var(--text-muted);">Score: ' + (ref.score ? ref.score.toFixed(4) : "N/A") + "</span>";
+            content += '<span>Score: ' + (typeof ref.score === "number" ? ref.score.toFixed(4) : "N/A") + "</span>";
+            if (typeof ref.semantic_score === "number") {
+              content += '<span>Sem: ' + ref.semantic_score.toFixed(3) + "</span>";
+            }
+            if (typeof ref.bm25_score === "number" && ref.bm25_score > 0) {
+              content += '<span>BM25: ' + ref.bm25_score.toFixed(2) + "</span>";
+            }
+            if (ref.source_url && /^https?:\/\//i.test(ref.source_url)) {
+              content += '<a href="' + escapeHtml(ref.source_url) + '" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:600;margin-left:auto;">Official Source &nearr;</a>';
+            }
             content += "</div>";
             content += "</div>";
           });
@@ -559,7 +698,7 @@
         fetch(API_BASE + "/legal/query", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query: query }),
+          body: JSON.stringify({ query: query, act: selectedAct }),
         })
           .then(function (res) {
             if (!res.ok) throw new Error("Server error: " + res.status);
@@ -570,10 +709,11 @@
             if (!data.references || data.references.length === 0) {
               addBotMessage(
                 data.answer || "No sufficiently relevant legal provisions were found for your query. Please try rephrasing your question or adding more specific details.",
-                []
+                [],
+                data
               );
             } else {
-              addBotMessage(data.answer, data.references);
+              addBotMessage(data.answer, data.references, data);
             }
           })
           .catch(function (err) {

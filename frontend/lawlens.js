@@ -91,6 +91,11 @@
     var uploadBtn = document.getElementById("uploadBtn");
     if (!uploadArea || !fileInput || !uploadBtn) return;
 
+    var tabAnalyzeBtn = document.getElementById("tabAnalyzeBtn");
+    var tabCompareBtn = document.getElementById("tabCompareBtn");
+    var panelAnalyze = document.getElementById("panelAnalyze");
+    var panelCompare = document.getElementById("panelCompare");
+
     var fileNameContainer = document.getElementById("fileName");
     var fileNameText = document.getElementById("fileNameText");
     var fileSizeText = document.getElementById("fileSizeText");
@@ -103,14 +108,92 @@
 
     var docNameEl = document.getElementById("docName");
     var docPagesEl = document.getElementById("docPages");
+    var docFileTypeEl = document.getElementById("docFileType");
+    var docLlmStatusEl = document.getElementById("docLlmStatus");
+    var docOcrBadge = document.getElementById("docOcrBadge");
+    var docWarningsBox = document.getElementById("docWarningsBox");
+    var docWarningsText = document.getElementById("docWarningsText");
+    var pagePreviewSelect = document.getElementById("pagePreviewSelect");
+    var pagePreviewExcerpt = document.getElementById("pagePreviewExcerpt");
+
     var docSummaryEl = document.getElementById("docSummary");
+    var summaryDocTypeBadge = document.getElementById("summaryDocTypeBadge");
+    var structuredSummaryGrid = document.getElementById("structuredSummaryGrid");
+    var keyPartiesList = document.getElementById("keyPartiesList");
+    var importantDatesList = document.getElementById("importantDatesList");
+
+    var clauseCategoryFilter = document.getElementById("clauseCategoryFilter");
     var clausesListEl = document.getElementById("clausesList");
     var clausesCountBadge = document.getElementById("clausesCountBadge");
-    var docMetadataEl = document.getElementById("docMetadata");
-    var metadataCardEl = document.getElementById("metadataCard");
+    var risksListEl = document.getElementById("risksList");
+    var risksCountBadge = document.getElementById("risksCountBadge");
+
+    var downloadReportBtn = document.getElementById("downloadReportBtn");
+    var deleteSessionBtn = document.getElementById("deleteSessionBtn");
+
+    var docChatThread = document.getElementById("docChatThread");
+    var docChatForm = document.getElementById("docChatForm");
+    var docChatInput = document.getElementById("docChatInput");
+    var docChatSendBtn = document.getElementById("docChatSendBtn");
+    var docChatPrompts = document.getElementById("docChatPrompts");
+
+    var compareForm = document.getElementById("compareForm");
+    var compareOriginalFile = document.getElementById("compareOriginalFile");
+    var compareRevisedFile = document.getElementById("compareRevisedFile");
+    var compareSubmitBtn = document.getElementById("compareSubmitBtn");
+    var compareError = document.getElementById("compareError");
+    var compareErrorText = document.getElementById("compareErrorText");
+    var compareResults = document.getElementById("compareResults");
+    var compareFileMeta = document.getElementById("compareFileMeta");
+    var compareSummaryList = document.getElementById("compareSummaryList");
+    var compareDeltaGrid = document.getElementById("compareDeltaGrid");
+    var compareClausesDiff = document.getElementById("compareClausesDiff");
 
     var currentFile = null;
+    var currentDocId = null;
+    var currentAnalysis = null;
     var isAnalyzing = false;
+
+    // Load config/privacy notice
+    fetch(API_BASE + "/documents/config")
+      .then(function (r) {
+        return r.ok ? r.json() : null;
+      })
+      .then(function (cfg) {
+        if (!cfg) return;
+        setText(document.getElementById("docPrivacyNotice"), cfg.privacy_notice);
+        setText(
+          document.getElementById("docLimitsBadge"),
+          "PDF, DOCX, TXT (Max " + cfg.max_upload_mb + " MB, " + cfg.max_pages + " pages)"
+        );
+        setText(
+          document.getElementById("ocrStatusHint"),
+          cfg.tesseract_available
+            ? "OCR active for scanned PDF pages (Tesseract + OpenCV)."
+            : "Digital PDF/DOCX/TXT ready (host Tesseract OCR binary not detected for scanned PDFs)."
+        );
+      })
+      .catch(function () {});
+
+    // Tab switching
+    if (tabAnalyzeBtn && tabCompareBtn && panelAnalyze && panelCompare) {
+      tabAnalyzeBtn.addEventListener("click", function () {
+        tabAnalyzeBtn.classList.add("active");
+        tabCompareBtn.classList.remove("active");
+        tabAnalyzeBtn.setAttribute("aria-selected", "true");
+        tabCompareBtn.setAttribute("aria-selected", "false");
+        panelAnalyze.hidden = false;
+        panelCompare.hidden = true;
+      });
+      tabCompareBtn.addEventListener("click", function () {
+        tabCompareBtn.classList.add("active");
+        tabAnalyzeBtn.classList.remove("active");
+        tabCompareBtn.setAttribute("aria-selected", "true");
+        tabAnalyzeBtn.setAttribute("aria-selected", "false");
+        panelCompare.hidden = false;
+        panelAnalyze.hidden = true;
+      });
+    }
 
     function showError(message) {
       setText(analysisErrorText, message);
@@ -134,16 +217,16 @@
     function handleFile(file) {
       clearError();
       if (!file) return;
-
-      var isPdf =
-        file.name.toLowerCase().endsWith(".pdf") ||
-        file.type === "application/pdf";
-      if (!isPdf) {
-        showError("Invalid file type. Please upload a valid PDF document.");
+      var lower = file.name.toLowerCase();
+      if (
+        !lower.endsWith(".pdf") &&
+        !lower.endsWith(".docx") &&
+        !lower.endsWith(".txt")
+      ) {
+        showError("Unsupported format. Please upload a PDF, DOCX, or TXT document.");
         clearSelectedFile();
         return;
       }
-
       currentFile = file;
       setText(fileNameText, file.name);
       setText(fileSizeText, formatFileSize(file.size));
@@ -151,116 +234,322 @@
       uploadBtn.disabled = false;
     }
 
-    function buildClauseCard(clause) {
-      var rawImportance = (clause.importance || "medium").toLowerCase();
-      var cardClass = "importance-medium";
-      var badgeClass = "badge-warning";
-      var label = "Medium Importance";
+    function renderClauses(clauses) {
+      if (!clausesListEl) return;
+      var selectedCat = clauseCategoryFilter ? clauseCategoryFilter.value : "";
+      var filtered = selectedCat
+        ? clauses.filter(function (c) {
+            return c.category === selectedCat;
+          })
+        : clauses;
 
-      if (rawImportance === "high" || rawImportance === "critical") {
-        cardClass = "importance-high";
-        badgeClass = "badge-danger";
-        label = "High Importance";
-      } else if (rawImportance === "low") {
-        cardClass = "importance-low";
-        badgeClass = "badge-info";
-        label = "Low Importance";
+      if (clausesCountBadge) {
+        clausesCountBadge.textContent =
+          filtered.length + (filtered.length === 1 ? " Clause" : " Clauses");
       }
 
-      var clauseCard = document.createElement("div");
-      clauseCard.className = "clause-card " + cardClass;
+      clausesListEl.innerHTML = "";
+      if (!filtered.length) {
+        clausesListEl.innerHTML =
+          '<div class="text-muted text-sm">No clauses matched this filter.</div>';
+        return;
+      }
 
-      var clauseHeader = document.createElement("div");
-      clauseHeader.className = "clause-header";
+      filtered.forEach(function (cl) {
+        var imp = (cl.importance || "Medium").toLowerCase();
+        var badgeCls =
+          imp === "high"
+            ? "badge-danger"
+            : imp === "low"
+            ? "badge-info"
+            : "badge-warning";
 
-      var clauseTitle = document.createElement("h3");
-      clauseTitle.className = "clause-title";
-      clauseTitle.textContent = clause.title || "Untitled Clause";
+        var details = document.createElement("details");
+        details.className = "law-accordion";
 
-      var badge = document.createElement("span");
-      badge.className = "badge " + badgeClass;
-      badge.textContent = label;
+        var summary = document.createElement("summary");
+        summary.innerHTML =
+          "<span>" +
+          escapeHtml((cl.clause_id ? cl.clause_id + " · " : "") + (cl.title || "Clause")) +
+          "</span>" +
+          '<span class="flex gap-2 items-center">' +
+          '<span class="badge badge-default">Page ' +
+          escapeHtml(String(cl.page_number || 1)) +
+          "</span>" +
+          '<span class="badge ' +
+          badgeCls +
+          '">' +
+          escapeHtml(cl.importance || "Medium") +
+          "</span></span>";
 
-      clauseHeader.appendChild(clauseTitle);
-      clauseHeader.appendChild(badge);
+        var body = document.createElement("div");
+        body.className = "law-accordion-body";
+        var sugQs = Array.isArray(cl.suggested_questions) ? cl.suggested_questions : [];
+        body.innerHTML =
+          '<div class="text-xs text-muted mb-2"><strong>Category:</strong> ' +
+          escapeHtml(cl.category || "General") +
+          " &bull; <strong>Confidence:</strong> " +
+          Math.round(Number(cl.confidence || 0.8) * 100) +
+          "%</div>" +
+          '<p class="mb-2"><strong>Plain-English Explanation:</strong> ' +
+          escapeHtml(cl.explanation || "") +
+          "</p>" +
+          (cl.legal_significance
+            ? '<p class="mb-2 text-xs"><strong>Legal Significance:</strong> ' +
+              escapeHtml(cl.legal_significance) +
+              "</p>"
+            : "") +
+          (cl.potential_concerns
+            ? '<p class="mb-2 text-xs"><strong>Potential Concerns:</strong> ' +
+              escapeHtml(cl.potential_concerns) +
+              "</p>"
+            : "") +
+          (sugQs.length
+            ? '<div class="mb-2 text-xs"><strong>Suggested Questions for a Lawyer:</strong><ul class="mt-1 mb-0">' +
+              sugQs
+                .map(function (q) {
+                  return "<li>" + escapeHtml(q) + "</li>";
+                })
+                .join("") +
+              "</ul></div>"
+            : "") +
+          '<div class="p-2" style="background:#f8fafc;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:0.8125rem;">' +
+          "<strong>Extracted Source Text:</strong><br>" +
+          escapeHtml(cl.original_text || "") +
+          "</div>";
 
-      var clauseContent = document.createElement("div");
-      clauseContent.className = "clause-content";
-      clauseContent.innerHTML = formatParagraphs(clause.content || "");
-
-      clauseCard.appendChild(clauseHeader);
-      clauseCard.appendChild(clauseContent);
-      return clauseCard;
+        details.appendChild(summary);
+        details.appendChild(body);
+        clausesListEl.appendChild(details);
+      });
     }
 
-    function renderAnalysisResults(data, file) {
-      setText(docNameEl, data.filename || (file && file.name) || "Document.pdf");
+    function renderRisks(risks) {
+      if (!risksListEl) return;
+      if (risksCountBadge) {
+        risksCountBadge.textContent =
+          risks.length + (risks.length === 1 ? " Finding" : " Findings");
+      }
+      risksListEl.innerHTML = "";
+      if (!risks.length) {
+        risksListEl.innerHTML =
+          '<div class="text-sm text-muted">No automated risk patterns triggered in this document.</div>';
+        return;
+      }
 
-      var pageCount =
-        data.page_count !== undefined ? data.page_count : data.pages || 1;
-      setText(docPagesEl, pageCount + (pageCount === 1 ? " Page" : " Pages"));
+      risks.forEach(function (rk) {
+        var lvl = (rk.risk_level || "Low").toLowerCase();
+        var badgeCls =
+          lvl === "high"
+            ? "badge-danger"
+            : lvl === "medium"
+            ? "badge-warning"
+            : "badge-info";
 
+        var card = document.createElement("div");
+        card.className = "card p-4 mb-3";
+        card.innerHTML =
+          '<div class="flex items-center justify-between flex-wrap gap-2 mb-2">' +
+          '<strong class="text-primary">' +
+          escapeHtml(rk.title || "Risk Finding") +
+          "</strong>" +
+          '<div class="flex gap-2">' +
+          (rk.page_number
+            ? '<span class="badge badge-default">Page ' + escapeHtml(String(rk.page_number)) + "</span>"
+            : '<span class="badge badge-default">Document-wide</span>') +
+          '<span class="badge ' +
+          badgeCls +
+          '">' +
+          escapeHtml(rk.risk_level || "Low") +
+          " Risk</span></div></div>" +
+          '<div class="risk-fact-box text-xs"><strong>Confirmed Document Fact:</strong> ' +
+          escapeHtml(rk.confirmed_document_fact || rk.supporting_text || "") +
+          "</div>" +
+          '<div class="risk-ai-box text-xs"><strong>AI Interpretation:</strong> ' +
+          escapeHtml(rk.ai_interpretation || rk.explanation || "") +
+          "<br><strong>Potential Impact:</strong> " +
+          escapeHtml(rk.potential_impact || rk.why_attention_deserved || "") +
+          "</div>" +
+          '<div class="text-xs text-primary"><strong>Suggested Action / Lawyer Question:</strong> ' +
+          escapeHtml(rk.suggested_action || rk.suggested_lawyer_question || "") +
+          "</div>";
+
+        risksListEl.appendChild(card);
+      });
+    }
+
+    function renderAnalysisResults(data) {
+      currentAnalysis = data;
+      currentDocId = data.document_id || null;
+
+      setText(docNameEl, data.filename || "Document");
+      setText(
+        docPagesEl,
+        (data.page_count || 1) + (data.page_count === 1 ? " Page" : " Pages")
+      );
+      setText(
+        docFileTypeEl,
+        String(data.file_type || "pdf").toUpperCase() +
+          " · " +
+          formatFileSize(data.file_size_bytes || 0)
+      );
+      setText(
+        docLlmStatusEl,
+        data.llm_used
+          ? "Configured AI + Grounding Verification"
+          : "Deterministic Extractive Mode"
+      );
+      if (docOcrBadge) {
+        docOcrBadge.textContent = data.ocr_used
+          ? "OCR Applied (Pages " + (data.ocr_pages || []).join(", ") + ")"
+          : "Digital Text Extracted";
+        docOcrBadge.className =
+          "badge " + (data.ocr_used ? "badge-info" : "badge-success");
+      }
+
+      if (docWarningsBox && docWarningsText) {
+        var warnings = Array.isArray(data.warnings) ? data.warnings : [];
+        if (warnings.length) {
+          docWarningsText.textContent = warnings.join(" ");
+          docWarningsBox.style.display = "flex";
+        } else {
+          docWarningsBox.style.display = "none";
+        }
+      }
+
+      // Page preview selector
+      var pages = Array.isArray(data.pages) ? data.pages : [];
+      if (pagePreviewSelect && pagePreviewExcerpt) {
+        pagePreviewSelect.innerHTML = "";
+        pages.forEach(function (p) {
+          var opt = document.createElement("option");
+          opt.value = String(p.page_number);
+          opt.textContent =
+            "Page " +
+            p.page_number +
+            " (" +
+            (p.ocr_applied ? "OCR" : p.extraction_method) +
+            ")";
+          pagePreviewSelect.appendChild(opt);
+        });
+        pagePreviewSelect.onchange = function () {
+          var sel = pages.find(function (p) {
+            return String(p.page_number) === pagePreviewSelect.value;
+          });
+          setText(pagePreviewExcerpt, sel ? sel.excerpt || "" : "");
+        };
+        setText(pagePreviewExcerpt, pages[0] ? pages[0].excerpt || "" : "");
+      }
+
+      var s = data.structured_summary || {};
+      setText(summaryDocTypeBadge, s.document_type || "Document");
       if (docSummaryEl) {
         docSummaryEl.innerHTML = formatParagraphs(
-          data.summary,
-          '<p class="text-muted">No summary generated for this document.</p>'
+          data.summary || s.executive_summary,
+          '<p class="text-muted">No summary generated.</p>'
         );
       }
 
+      if (structuredSummaryGrid) {
+        var fields = [
+          ["Document Title", s.document_title],
+          ["Document Type", s.document_type],
+          ["Purpose of Agreement", s.purpose_of_agreement],
+          ["Financial Terms", s.financial_terms],
+          ["Main Obligations", (s.main_obligations || []).join("; ") || "Not specified in document."],
+          ["Rights of Each Party", (s.rights_of_each_party || []).join("; ") || "Not specified in document."],
+          ["Important Conditions", (s.important_conditions || []).join("; ") || "Not specified in document."],
+          ["Confidentiality Provisions", s.confidentiality_provisions],
+          ["Termination Conditions", s.termination_conditions],
+          ["Dispute Resolution", s.dispute_resolution],
+          ["Governing Law & Jurisdiction", s.governing_law_and_jurisdiction],
+        ];
+        structuredSummaryGrid.innerHTML = fields
+          .map(function (pair) {
+            return (
+              '<div class="kv-row"><span class="kv-key">' +
+              escapeHtml(pair[0]) +
+              '</span><span class="kv-val">' +
+              escapeHtml(pair[1] || "Not specified in document.") +
+              "</span></div>"
+            );
+          })
+          .join("");
+      }
+
+      var missingBox = document.getElementById("missingProvisionsBox");
+      var missingList = document.getElementById("missingProvisionsList");
+      if (missingBox && missingList) {
+        var missingItems = Array.isArray(s.missing_or_ambiguous_provisions)
+          ? s.missing_or_ambiguous_provisions
+          : [];
+        if (missingItems.length) {
+          missingBox.style.display = "block";
+          missingList.innerHTML = missingItems
+            .map(function (m) {
+              return "<li>" + escapeHtml(m) + "</li>";
+            })
+            .join("");
+        } else {
+          missingBox.style.display = "none";
+        }
+      }
+
+      if (keyPartiesList) {
+        var parties = Array.isArray(s.parties_involved) ? s.parties_involved : [];
+        keyPartiesList.innerHTML = parties.length
+          ? "<ul>" +
+            parties
+              .map(function (p) {
+                return "<li>" + escapeHtml(p) + "</li>";
+              })
+              .join("") +
+            "</ul>"
+          : '<span class="text-muted">Not specified in document.</span>';
+      }
+
+      if (importantDatesList) {
+        var dates = Array.isArray(s.important_dates) ? s.important_dates : [];
+        importantDatesList.innerHTML = dates.length
+          ? "<ul>" +
+            dates
+              .map(function (d) {
+                return "<li>" + escapeHtml(d) + "</li>";
+              })
+              .join("") +
+            "</ul>"
+          : '<span class="text-muted">Not specified in document.</span>';
+      }
+
       var clauses = Array.isArray(data.clauses) ? data.clauses : [];
-      if (clausesCountBadge) {
-        clausesCountBadge.textContent =
-          clauses.length + (clauses.length === 1 ? " Clause" : " Clauses");
+      if (clauseCategoryFilter) {
+        var cats = Array.from(
+          new Set(
+            clauses.map(function (c) {
+              return c.category;
+            }).filter(Boolean)
+          )
+        ).sort();
+        clauseCategoryFilter.innerHTML = '<option value="">All Categories</option>';
+        cats.forEach(function (c) {
+          var o = document.createElement("option");
+          o.value = c;
+          o.textContent = c;
+          clauseCategoryFilter.appendChild(o);
+        });
+        clauseCategoryFilter.onchange = function () {
+          renderClauses(clauses);
+        };
       }
+      renderClauses(clauses);
+      renderRisks(Array.isArray(data.risks) ? data.risks : []);
 
-      if (clausesListEl) {
-        clausesListEl.innerHTML = "";
-        if (clauses.length === 0) {
-          clausesListEl.innerHTML =
-            '<div class="text-muted text-sm" style="padding: 1rem 0;">No critical clauses were identified in this document.</div>';
-        } else {
-          clauses.forEach(function (clause) {
-            clausesListEl.appendChild(buildClauseCard(clause));
-          });
-        }
-      }
-
-      var metadata = data.metadata;
-      if (docMetadataEl && metadataCardEl) {
-        metadataCardEl.style.display = "flex";
-        if (
-          metadata &&
-          typeof metadata === "object" &&
-          Object.keys(metadata).length > 0
-        ) {
-          var metaHtml = '<div class="kv-list">';
-          Object.keys(metadata).forEach(function (key) {
-            var val = metadata[key];
-            var displayVal =
-              typeof val === "object" && val !== null
-                ? JSON.stringify(val)
-                : String(val);
-            var humanKey = key
-              .replace(/_/g, " ")
-              .replace(/\b\w/g, function (l) {
-                return l.toUpperCase();
-              });
-            metaHtml +=
-              '<div class="kv-row">' +
-              '<span class="kv-key">' +
-              escapeHtml(humanKey) +
-              "</span>" +
-              '<span class="kv-val">' +
-              escapeHtml(displayVal) +
-              "</span>" +
-              "</div>";
-          });
-          metaHtml += "</div>";
-          docMetadataEl.innerHTML = metaHtml;
-        } else {
-          docMetadataEl.innerHTML =
-            '<div class="text-sm text-muted">No additional structured metadata extracted.</div>';
-        }
+      // Reset document chat thread for new document
+      if (docChatThread) {
+        docChatThread.innerHTML =
+          '<div class="text-sm text-muted">Ready to answer questions grounded strictly in <strong>' +
+          escapeHtml(data.filename || "this document") +
+          "</strong>.</div>";
       }
 
       if (analysisResults) {
@@ -269,48 +558,39 @@
       }
     }
 
-    // Drag and Drop listeners
-    ["dragenter", "dragover"].forEach(function (eventName) {
-      uploadArea.addEventListener(eventName, function (e) {
+    // Drag and Drop
+    ["dragenter", "dragover"].forEach(function (ev) {
+      uploadArea.addEventListener(ev, function (e) {
         e.preventDefault();
         e.stopPropagation();
         uploadArea.classList.add("dragover");
       });
     });
-
-    ["dragleave", "drop"].forEach(function (eventName) {
-      uploadArea.addEventListener(eventName, function (e) {
+    ["dragleave", "drop"].forEach(function (ev) {
+      uploadArea.addEventListener(ev, function (e) {
         e.preventDefault();
         e.stopPropagation();
         uploadArea.classList.remove("dragover");
       });
     });
-
     uploadArea.addEventListener("drop", function (e) {
-      var dt = e.dataTransfer;
-      if (dt && dt.files && dt.files.length > 0) {
-        handleFile(dt.files[0]);
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        handleFile(e.dataTransfer.files[0]);
       }
     });
-
     uploadArea.addEventListener("click", function (e) {
       if (e.target.closest("label") || e.target.closest("input")) return;
       fileInput.click();
     });
-
     uploadArea.addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         fileInput.click();
       }
     });
-
     fileInput.addEventListener("change", function (e) {
-      if (e.target.files && e.target.files.length > 0) {
-        handleFile(e.target.files[0]);
-      }
+      if (e.target.files && e.target.files.length) handleFile(e.target.files[0]);
     });
-
     if (removeFileBtn) {
       removeFileBtn.addEventListener("click", function (e) {
         e.stopPropagation();
@@ -320,19 +600,11 @@
     }
 
     uploadBtn.addEventListener("click", async function () {
-      if (isAnalyzing) return;
-      if (!currentFile) {
-        showError("Please select a PDF document first.");
-        return;
-      }
-
+      if (isAnalyzing || !currentFile) return;
       isAnalyzing = true;
       clearError();
       if (analysisResults) analysisResults.style.display = "none";
-      if (analysisLoading) {
-        analysisLoading.style.display = "block";
-        analysisLoading.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+      if (analysisLoading) analysisLoading.style.display = "block";
       uploadBtn.disabled = true;
 
       var formData = new FormData();
@@ -343,28 +615,243 @@
           method: "POST",
           body: formData,
         });
-
         if (!response.ok) {
-          var fallbackMsg =
-            "Failed to analyze document (Status " + response.status + ").";
-          var errMsg = await parseErrorResponse(response, fallbackMsg);
-          throw new Error(errMsg);
+          throw new Error(
+            await parseErrorResponse(response, "Analysis failed (" + response.status + ").")
+          );
         }
-
         var data = await response.json();
-        renderAnalysisResults(data, currentFile);
+        renderAnalysisResults(data);
       } catch (err) {
-        console.error("Document analysis error:", err);
-        showError(
-          err.message ||
-            "Unable to connect to the document analysis service. Please verify the server is running and try again."
-        );
+        showError(err.message || "Unable to analyze document.");
       } finally {
         isAnalyzing = false;
         if (analysisLoading) analysisLoading.style.display = "none";
         uploadBtn.disabled = !currentFile;
       }
     });
+
+    if (downloadReportBtn) {
+      downloadReportBtn.addEventListener("click", function () {
+        if (!currentDocId) return;
+        window.location.href = API_BASE + "/documents/" + encodeURIComponent(currentDocId) + "/report";
+      });
+    }
+
+    if (deleteSessionBtn) {
+      deleteSessionBtn.addEventListener("click", async function () {
+        if (!currentDocId) return;
+        await fetch(API_BASE + "/documents/" + encodeURIComponent(currentDocId), {
+          method: "DELETE",
+        });
+        currentDocId = null;
+        currentAnalysis = null;
+        if (analysisResults) analysisResults.style.display = "none";
+        clearSelectedFile();
+      });
+    }
+
+    // Document-specific Chat
+    function appendDocChatMessage(role, content, citations) {
+      if (!docChatThread) return;
+      var msg = document.createElement("div");
+      msg.className = "doc-chat-msg " + role;
+      var html = formatParagraphs(content);
+      if (Array.isArray(citations) && citations.length) {
+        html += '<div class="citation-pill-row">';
+        citations.forEach(function (c) {
+          html +=
+            '<span class="citation-pill" title="' +
+            escapeHtml(c.excerpt || "") +
+            '">Page ' +
+            escapeHtml(String(c.page_number)) +
+            "</span>";
+        });
+        html += "</div>";
+      }
+      msg.innerHTML = html;
+      docChatThread.appendChild(msg);
+      docChatThread.scrollTop = docChatThread.scrollHeight;
+    }
+
+    async function sendDocQuestion(qText) {
+      if (!currentDocId || !qText.trim()) return;
+      appendDocChatMessage("user", qText.trim(), []);
+      if (docChatInput) docChatInput.value = "";
+      if (docChatSendBtn) docChatSendBtn.disabled = true;
+
+      try {
+        var res = await fetch(
+          API_BASE + "/documents/" + encodeURIComponent(currentDocId) + "/chat",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: qText.trim() }),
+          }
+        );
+        if (!res.ok) {
+          throw new Error(await parseErrorResponse(res, "Chat failed."));
+        }
+        var data = await res.json();
+        appendDocChatMessage("assistant", data.answer, data.citations || []);
+      } catch (err) {
+        appendDocChatMessage("assistant", "Error: " + err.message, []);
+      } finally {
+        if (docChatSendBtn) docChatSendBtn.disabled = false;
+      }
+    }
+
+    if (docChatForm && docChatInput) {
+      docChatInput.addEventListener("keydown", function (e) {
+        if (e.isComposing) return;
+      });
+      docChatForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        sendDocQuestion(docChatInput.value);
+      });
+    }
+    if (docChatPrompts) {
+      docChatPrompts.querySelectorAll("[data-doc-q]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          sendDocQuestion(btn.getAttribute("data-doc-q") || "");
+        });
+      });
+    }
+
+    // Compare Documents
+    if (compareForm) {
+      compareForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (compareError) compareError.style.display = "none";
+        var f1 = compareOriginalFile && compareOriginalFile.files[0];
+        var f2 = compareRevisedFile && compareRevisedFile.files[0];
+        if (!f1 || !f2) {
+          if (compareError) compareError.style.display = "flex";
+          setText(compareErrorText, "Please select both Original and Revised documents.");
+          return;
+        }
+        if (compareSubmitBtn) compareSubmitBtn.disabled = true;
+
+        var fd = new FormData();
+        fd.append("original_file", f1);
+        fd.append("revised_file", f2);
+
+        try {
+          var res = await fetch(API_BASE + "/documents/compare", {
+            method: "POST",
+            body: fd,
+          });
+          if (!res.ok) {
+            throw new Error(await parseErrorResponse(res, "Comparison failed."));
+          }
+          var cmp = await res.json();
+          setText(
+            compareFileMeta,
+            cmp.original_filename +
+              " (" +
+              cmp.original_pages +
+              "p) vs " +
+              cmp.revised_filename +
+              " (" +
+              cmp.revised_pages +
+              "p)"
+          );
+          if (compareSummaryList) {
+            compareSummaryList.innerHTML =
+              "<ul>" +
+              (cmp.summary_of_changes || [])
+                .map(function (s) {
+                  return "<li>" + escapeHtml(s) + "</li>";
+                })
+                .join("") +
+              "</ul>";
+          }
+          if (compareDeltaGrid) {
+            var buckets = [
+              ["Financial Term Changes", cmp.changed_financial_terms],
+              ["Date Changes", cmp.changed_dates],
+              ["Responsibility Changes", cmp.changed_responsibilities],
+              ["Termination Changes", cmp.changed_termination_conditions],
+              ["Newly Introduced Risks", cmp.newly_introduced_risks],
+              ["Removed Protections", cmp.removed_protections],
+            ];
+            compareDeltaGrid.innerHTML = buckets
+              .map(function (b) {
+                var items = Array.isArray(b[1]) ? b[1] : [];
+                return (
+                  '<div class="card p-3"><strong class="text-sm text-primary">' +
+                  escapeHtml(b[0]) +
+                  "</strong>" +
+                  (items.length
+                    ? '<ul class="text-xs mt-2 mb-0">' +
+                      items
+                        .map(function (i) {
+                          return "<li>" + escapeHtml(i) + "</li>";
+                        })
+                        .join("") +
+                      "</ul>"
+                    : '<p class="text-xs text-muted mt-1 mb-0">No changes detected.</p>') +
+                  "</div>"
+                );
+              })
+              .join("");
+          }
+
+          if (compareClausesDiff) {
+            var allItems = [].concat(
+              cmp.modified_clauses || [],
+              cmp.added_clauses || [],
+              cmp.removed_clauses || []
+            );
+            compareClausesDiff.innerHTML = allItems.length
+              ? allItems
+                  .map(function (item) {
+                    var badge =
+                      item.change_type === "added"
+                        ? "badge-success"
+                        : item.change_type === "removed"
+                        ? "badge-danger"
+                        : "badge-warning";
+                    return (
+                      '<div class="card p-4 mb-3">' +
+                      '<div class="flex items-center justify-between gap-2 mb-2">' +
+                      "<strong>" +
+                      escapeHtml(item.title) +
+                      '</strong><span class="badge ' +
+                      badge +
+                      '">' +
+                      escapeHtml(item.change_type.toUpperCase()) +
+                      "</span></div>" +
+                      (item.diff_summary
+                        ? '<div class="text-xs text-muted mb-2">' +
+                          escapeHtml(item.diff_summary) +
+                          "</div>"
+                        : "") +
+                      '<div class="compare-diff-grid">' +
+                      '<div class="compare-pane original"><strong>Original' +
+                      (item.original_page ? " (Page " + item.original_page + ")" : "") +
+                      ":</strong>\n" +
+                      escapeHtml(item.original_text || "— Not present —") +
+                      "</div>" +
+                      '<div class="compare-pane revised"><strong>Revised' +
+                      (item.revised_page ? " (Page " + item.revised_page + ")" : "") +
+                      ":</strong>\n" +
+                      escapeHtml(item.revised_text || "— Removed —") +
+                      "</div></div></div>"
+                    );
+                  })
+                  .join("")
+              : '<div class="text-sm text-muted">No clause differences detected.</div>';
+          }
+          if (compareResults) compareResults.style.display = "flex";
+        } catch (err) {
+          if (compareError) compareError.style.display = "flex";
+          setText(compareErrorText, err.message);
+        } finally {
+          if (compareSubmitBtn) compareSubmitBtn.disabled = false;
+        }
+      });
+    }
 
     window.lawbotDocumentAnalysis = {
       handleFile: handleFile,

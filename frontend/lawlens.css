@@ -1960,3 +1960,268 @@ textarea {
     text-align: center;
   }
 }
+
+/* ==========================================================================
+   25. PHASE 3 — NATIVE DIALOGS, ACCORDIONS, ACCESSIBILITY, DOC AI & LAWYER AI
+   ========================================================================== */
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Accessible post-interaction validation */
+:is(:user-invalid, .user-invalid-fallback) {
+  border-color: var(--danger) !important;
+  background-color: var(--danger-bg);
+}
+
+.field-error-msg {
+  display: none;
+  color: var(--danger);
+  font-size: 0.8125rem;
+  margin-top: 0.35rem;
+  font-weight: 500;
+}
+
+:is(:user-invalid, .user-invalid-fallback) ~ .field-error-msg {
+  display: block;
+}
+
+/* Native <details> accordions */
+details.law-accordion {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card-bg);
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+}
+
+details.law-accordion > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.9rem 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: #fafbfc;
+}
+
+details.law-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.law-accordion > summary::before {
+  content: "▸";
+  font-size: 0.875rem;
+  color: var(--accent);
+  transition: transform 0.15s ease;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+details.law-accordion[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+details.law-accordion > summary:hover {
+  background: #f1f5f9;
+}
+
+.law-accordion-body {
+  padding: 1rem 1.15rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* Loading skeletons */
+.skeleton-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.skeleton-bar {
+  height: 14px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, #eef2f6 25%, #e2e8f0 50%, #eef2f6 75%);
+  background-size: 200% 100%;
+  animation: lawSkeletonPulse 1.4s ease-in-out infinite;
+}
+
+.skeleton-bar.w-60 { width: 60%; }
+.skeleton-bar.w-80 { width: 80%; }
+.skeleton-bar.w-100 { width: 100%; height: 48px; }
+
+@keyframes lawSkeletonPulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Segmented tabs */
+.tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.tab-btn {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.tab-btn:hover {
+  border-color: var(--primary-light);
+  color: var(--primary);
+}
+
+.tab-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+/* Document Chat & AI Intake Messages */
+.doc-chat-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  max-height: 380px;
+  overflow-y: auto;
+  padding: 1rem;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.doc-chat-msg {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  max-width: 90%;
+}
+
+.doc-chat-msg.user {
+  align-self: flex-end;
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.doc-chat-msg.assistant {
+  align-self: flex-start;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.citation-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.citation-pill {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--accent-subtle);
+  color: var(--primary);
+  border: 1px solid rgba(184, 134, 11, 0.3);
+  font-weight: 600;
+}
+
+/* Risk & Verification Distinction Blocks */
+.risk-fact-box {
+  background: #f8fafc;
+  border-left: 3px solid var(--primary);
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.5rem;
+}
+
+.risk-ai-box {
+  background: #fffbeb;
+  border-left: 3px solid var(--accent);
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.5rem;
+}
+
+/* Side-by-side comparison diff */
+.compare-diff-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.compare-pane {
+  padding: 0.85rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.compare-pane.original {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.compare-pane.revised {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+@media (max-width: 768px) {
+  .compare-diff-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.intake-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.intake-chip {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  padding: 0.35rem 0.85rem;
+  font-size: 0.8125rem;
+  color: var(--primary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.intake-chip:hover {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+}

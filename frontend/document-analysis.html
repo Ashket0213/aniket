@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="LawBot 2.0 - Document Analysis: AI-powered legal document summarization, clause extraction, and metadata extraction.">
+  <meta name="description" content="LawBot 2.0 - AI Legal Document Intelligence: PDF, DOCX, TXT extraction with OCR, grounded summary, clause & risk analysis, document chat, comparison, and PDF report export.">
   <title>Document Analysis — LawBot 2.0</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,21 +33,11 @@
 
       <nav aria-label="Main Navigation">
         <ul class="navbar-nav">
-          <li class="nav-item">
-            <a href="index.html" class="nav-link">Dashboard</a>
-          </li>
-          <li class="nav-item">
-            <a href="legal-qa.html" class="nav-link">Ask LawBot</a>
-          </li>
-          <li class="nav-item">
-            <a href="document-analysis.html" class="nav-link active" aria-current="page">Document Analysis</a>
-          </li>
-          <li class="nav-item">
-            <a href="lawyer-connect.html" class="nav-link">Lawyer Connect</a>
-          </li>
-          <li class="nav-item">
-            <a href="evaluation.html" class="nav-link">Evaluation</a>
-          </li>
+          <li class="nav-item"><a href="index.html" class="nav-link">Dashboard</a></li>
+          <li class="nav-item"><a href="legal-qa.html" class="nav-link">Ask LawBot</a></li>
+          <li class="nav-item"><a href="document-analysis.html" class="nav-link active" aria-current="page">Document Analysis</a></li>
+          <li class="nav-item"><a href="lawyer-connect.html" class="nav-link">Lawyer Connect</a></li>
+          <li class="nav-item"><a href="evaluation.html" class="nav-link">Evaluation</a></li>
         </ul>
       </nav>
     </div>
@@ -55,180 +45,310 @@
 
   <!-- Main Content -->
   <main class="main-content">
-    <div class="container container-narrow">
+    <div class="container">
 
-      <!-- Page Header -->
       <div class="page-header">
         <div>
-          <h1 class="page-title">Document Analysis</h1>
-          <p class="page-description">Upload legal documents for AI-powered summarization and clause extraction.</p>
+          <h1 class="page-title">AI Legal Document Intelligence</h1>
+          <p class="page-description">Upload PDF, DOCX, or TXT legal documents for OCR-ready extraction, grounded summarization, clause &amp; risk analysis, document Q&amp;A, version comparison, and PDF reporting.</p>
         </div>
       </div>
 
-      <!-- Upload Section -->
-      <section class="card mb-6" aria-labelledby="uploadSectionTitle">
-        <div class="card-header">
-          <h2 id="uploadSectionTitle" class="card-title">Upload Legal Document</h2>
-          <span class="badge badge-default">PDF Documents</span>
-        </div>
-        <div class="card-body">
-          <!-- Upload Area with dashed border styling -->
-          <div id="uploadArea" class="upload-zone" tabindex="0" role="region" aria-label="PDF File Upload Area">
-            <div class="upload-icon-wrapper" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="17 8 12 3 7 8"/>
-                <line x1="12" y1="3" x2="12" y2="15"/>
-              </svg>
-            </div>
-            <div class="upload-title">Drag and drop your PDF here</div>
-            <div class="divider-with-text" style="max-width: 220px; margin: 1rem auto;">or</div>
-            <div>
-              <input type="file" id="fileInput" accept=".pdf" style="display: none;" aria-label="Choose PDF document">
-              <label for="fileInput" class="btn btn-secondary" role="button" tabindex="0">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                  <polyline points="14 2 14 8 20 8"/>
-                  <line x1="12" y1="18" x2="12" y2="12"/>
-                  <line x1="9" y1="15" x2="15" y2="15"/>
-                </svg>
-                Choose File
-              </label>
-            </div>
-            <p class="text-xs text-muted mt-3 mb-0">Supported format: PDF</p>
+      <!-- Privacy Notice Banner -->
+      <div class="alert alert-info mb-6" role="note">
+        <div class="alert-content">
+          <div class="alert-title">Privacy &amp; AI Processing Notice</div>
+          <div id="docPrivacyNotice" class="text-sm">
+            Uploaded files are processed in temporary storage and deleted immediately after extraction. Supported formats: PDF (including scanned OCR), DOCX, and TXT.
           </div>
+        </div>
+      </div>
 
-          <!-- File name display (hidden by default) -->
-          <div id="fileName" class="file-preview" style="display: none;">
-            <div class="file-preview-info">
-              <div class="brand-icon-wrapper" style="width: 36px; height: 36px; border-radius: var(--radius-sm); background: rgba(26, 39, 68, 0.06); border: 1px solid var(--border);" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a2744" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
-                  <polyline points="14 2 14 8 20 8"/>
-                  <path d="M9 13h6"/>
-                  <path d="M9 17h6"/>
+      <!-- Mode Switch Tabs: Analyze vs Compare -->
+      <div class="tab-bar" role="tablist" aria-label="Document Intelligence Tools">
+        <button type="button" class="tab-btn active" id="tabAnalyzeBtn" role="tab" aria-selected="true" aria-controls="panelAnalyze">
+          Single Document Intelligence
+        </button>
+        <button type="button" class="tab-btn" id="tabCompareBtn" role="tab" aria-selected="false" aria-controls="panelCompare">
+          Compare Two Document Versions
+        </button>
+      </div>
+
+      <!-- PANEL 1: SINGLE DOCUMENT ANALYSIS -->
+      <div id="panelAnalyze" role="tabpanel" aria-labelledby="tabAnalyzeBtn">
+
+        <!-- Upload Document Section -->
+        <section class="card mb-6" aria-labelledby="uploadSectionTitle">
+          <div class="card-header">
+            <h2 id="uploadSectionTitle" class="card-title">Upload Document</h2>
+            <span id="docLimitsBadge" class="badge badge-default">PDF, DOCX, TXT</span>
+          </div>
+          <div class="card-body">
+            <div id="uploadArea" class="upload-zone" tabindex="0" role="region" aria-label="Legal Document Upload Area">
+              <div class="upload-icon-wrapper" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
                 </svg>
               </div>
+              <div class="upload-title">Drag and drop your PDF, DOCX, or TXT file here</div>
+              <div class="divider-with-text" style="max-width: 220px; margin: 1rem auto;">or</div>
               <div>
-                <div id="fileNameText" class="font-semibold text-sm text-primary"></div>
-                <div id="fileSizeText" class="text-xs text-muted"></div>
+                <input type="file" id="fileInput" accept=".pdf,.docx,.txt" style="display: none;" aria-label="Choose legal document">
+                <label for="fileInput" class="btn btn-secondary" role="button" tabindex="0">Choose File</label>
+              </div>
+              <p id="uploadFormatHint" class="text-xs text-muted mt-3 mb-0">Supported: PDF (with OCR for scans), DOCX, TXT</p>
+            </div>
+
+            <div id="fileName" class="file-preview" style="display: none;">
+              <div class="file-preview-info">
+                <div>
+                  <div id="fileNameText" class="font-semibold text-sm text-primary"></div>
+                  <div id="fileSizeText" class="text-xs text-muted"></div>
+                </div>
+              </div>
+              <button type="button" id="removeFileBtn" class="btn btn-ghost btn-sm" aria-label="Remove selected file">Remove</button>
+            </div>
+
+            <div class="mt-4 flex items-center justify-between flex-wrap gap-3">
+              <span id="ocrStatusHint" class="text-xs text-muted">Magic-byte validation &amp; page-level traceability enabled.</span>
+              <button type="button" id="uploadBtn" class="btn btn-primary" disabled>Analyze Document</button>
+            </div>
+
+            <div id="analysisError" class="alert alert-danger mt-4" style="display: none;" role="alert">
+              <div class="alert-content">
+                <div class="alert-title">Document Processing Error</div>
+                <div id="analysisErrorText">An error occurred while analyzing the document.</div>
               </div>
             </div>
-            <button type="button" id="removeFileBtn" class="btn btn-ghost btn-sm" title="Remove selected file" aria-label="Remove selected file">
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"/>
-                <line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
-              Remove
-            </button>
           </div>
+        </section>
 
-          <!-- Upload Controls Bar -->
-          <div class="mt-4 flex items-center justify-between flex-wrap gap-3">
-            <span class="text-xs text-muted">Supported format: PDF</span>
-            <button type="button" id="uploadBtn" class="btn btn-primary" disabled>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8"/>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-              </svg>
-              Analyze Document
-            </button>
-          </div>
-
-          <!-- Error Alert Banner -->
-          <div id="analysisError" class="alert alert-danger mt-4" style="display: none;" role="alert">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" y1="8" x2="12" y2="12"/>
-              <line x1="12" y1="16" x2="12.01" y2="16"/>
-            </svg>
-            <div class="alert-content">
-              <div class="alert-title">Document Processing Error</div>
-              <div id="analysisErrorText">An error occurred while analyzing the document. Please try again.</div>
+        <!-- Loading Skeleton -->
+        <section id="analysisLoading" class="card mb-6" style="display: none;" aria-live="polite">
+          <div class="card-body">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="spinner spinner-lg"></div>
+              <div>
+                <div class="font-semibold text-base text-primary">Extracting &amp; analyzing document...</div>
+                <div class="text-sm text-muted">Validating format, running page extraction / selective OCR, classifying clauses, and checking risk indicators.</div>
+              </div>
+            </div>
+            <div class="skeleton-stack">
+              <div class="skeleton-bar w-60"></div>
+              <div class="skeleton-bar w-80"></div>
+              <div class="skeleton-bar w-100"></div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Loading Section (hidden by default) -->
-      <section id="analysisLoading" class="card mb-6" style="display: none;" aria-live="polite">
-        <div class="card-body">
-          <div class="loading-state">
-            <div class="spinner spinner-lg"></div>
-            <div class="font-semibold text-base text-primary">Analyzing your document...</div>
-            <div class="text-sm text-muted">Extracting text, computing semantic clauses, and generating legal summary.</div>
+        <!-- Analysis Results -->
+        <div id="analysisResults" style="display: none;" class="flex flex-col gap-6">
+
+          <!-- 1. Document Preview & Information + Download Report -->
+          <section class="card" aria-labelledby="docInfoHeading">
+            <div class="card-header">
+              <div>
+                <h2 id="docInfoHeading" class="card-title">Document Preview &amp; Information</h2>
+                <span id="docOcrBadge" class="badge badge-default mt-1">Text Extracted</span>
+              </div>
+              <div class="flex gap-2 flex-wrap">
+                <button type="button" id="downloadReportBtn" class="btn btn-primary btn-sm">Download PDF Report</button>
+                <button type="button" id="deleteSessionBtn" class="btn btn-secondary btn-sm">Clear Session Data</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="meta-grid mb-4">
+                <div class="meta-item">
+                  <span class="meta-label">Document Name</span>
+                  <span id="docName" class="meta-value truncate text-base">—</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Pages</span>
+                  <span id="docPages" class="meta-value text-base">—</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">File Type &amp; Size</span>
+                  <span id="docFileType" class="meta-value text-base">—</span>
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Grounding Mode</span>
+                  <span id="docLlmStatus" class="meta-value text-base">—</span>
+                </div>
+              </div>
+
+              <div id="docWarningsBox" class="alert alert-warning mb-4" style="display: none;">
+                <div class="alert-content">
+                  <div class="alert-title">Extraction Notes</div>
+                  <div id="docWarningsText" class="text-sm"></div>
+                </div>
+              </div>
+
+              <!-- Page Reference Preview Navigation -->
+              <div>
+                <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                  <label for="pagePreviewSelect" class="form-label mb-0">Page-Reference Preview</label>
+                  <select id="pagePreviewSelect" class="form-control" style="max-width: 240px;"></select>
+                </div>
+                <pre id="pagePreviewExcerpt" class="p-3 text-xs" style="background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius); white-space: pre-wrap; max-height: 200px; overflow-y: auto; margin: 0;"></pre>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. AI Summary (12 Grounded Fields) -->
+          <section class="card" aria-labelledby="aiSummaryHeading">
+            <div class="card-header">
+              <h2 id="aiSummaryHeading" class="card-title">AI Summary (Grounded in Document)</h2>
+              <span id="summaryDocTypeBadge" class="badge badge-primary">Document</span>
+            </div>
+            <div class="card-body">
+              <div id="docSummary" class="text-base mb-4" style="line-height: 1.7;"></div>
+              <div id="structuredSummaryGrid" class="kv-list mb-4"></div>
+              <div id="missingProvisionsBox" style="display: none;" class="p-3" style="background:#fffbeb;border:1px solid var(--warning-border);border-radius:var(--radius);">
+                <strong class="text-sm text-primary">Potential Missing or Ambiguous Provisions</strong>
+                <ul id="missingProvisionsList" class="text-xs mt-2 mb-0"></ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Key Parties & Important Dates -->
+          <div class="grid-2">
+            <section class="card" aria-labelledby="partiesHeading">
+              <div class="card-header">
+                <h2 id="partiesHeading" class="card-title">Key Parties</h2>
+              </div>
+              <div class="card-body">
+                <div id="keyPartiesList" class="text-sm"></div>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="datesHeading">
+              <div class="card-header">
+                <h2 id="datesHeading" class="card-title">Important Dates</h2>
+              </div>
+              <div class="card-body">
+                <div id="importantDatesList" class="text-sm"></div>
+              </div>
+            </section>
           </div>
+
+          <!-- 4. Extracted Clauses -->
+          <section class="card" aria-labelledby="clausesHeading">
+            <div class="card-header">
+              <h2 id="clausesHeading" class="card-title">Extracted Clauses</h2>
+              <div class="flex items-center gap-2 flex-wrap">
+                <select id="clauseCategoryFilter" class="form-control" style="max-width: 220px;" aria-label="Filter clauses by category">
+                  <option value="">All Categories</option>
+                </select>
+                <span id="clausesCountBadge" class="badge badge-primary">0 Clauses</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="clausesList" class="clause-list"></div>
+            </div>
+          </section>
+
+          <!-- 5. Risk Analysis -->
+          <section class="card" aria-labelledby="riskHeading">
+            <div class="card-header">
+              <h2 id="riskHeading" class="card-title">Risk Analysis (Hybrid Rules &amp; AI Review)</h2>
+              <span id="risksCountBadge" class="badge badge-warning">0 Findings</span>
+            </div>
+            <div class="card-body">
+              <p class="text-xs text-muted mb-3">
+                Risk indicators highlight clauses that may deserve attention. They are not definitive legal judgments, and absent clauses are informational checks rather than legal violations.
+              </p>
+              <div id="risksList"></div>
+            </div>
+          </section>
+
+          <!-- 6. Chat with Document -->
+          <section class="card" aria-labelledby="docChatHeading">
+            <div class="card-header">
+              <h2 id="docChatHeading" class="card-title">Chat with Uploaded Document</h2>
+              <span class="badge badge-info">Document-Only Grounded Q&amp;A</span>
+            </div>
+            <div class="card-body">
+              <div class="intake-chip-row mb-3" id="docChatPrompts">
+                <button type="button" class="intake-chip" data-doc-q="What is this agreement about?">What is this agreement about?</button>
+                <button type="button" class="intake-chip" data-doc-q="What are my responsibilities?">What are my responsibilities?</button>
+                <button type="button" class="intake-chip" data-doc-q="Can I terminate the agreement early?">Can I terminate early?</button>
+                <button type="button" class="intake-chip" data-doc-q="What happens if payment is delayed?">Delayed payment?</button>
+                <button type="button" class="intake-chip" data-doc-q="Which clauses may create risks?">Risk clauses?</button>
+                <button type="button" class="intake-chip" data-doc-q="What important terms are missing?">Missing terms?</button>
+                <button type="button" class="intake-chip" data-doc-q="What are the important dates?">Important dates?</button>
+              </div>
+
+              <div id="docChatThread" class="doc-chat-thread mb-3" aria-live="polite">
+                <div class="text-sm text-muted">Ask a question grounded strictly in this uploaded document. Citations will link to specific page numbers.</div>
+              </div>
+
+              <form id="docChatForm" class="flex gap-2 flex-wrap">
+                <label for="docChatInput" class="visually-hidden">Ask a question about this document</label>
+                <input type="text" id="docChatInput" class="form-control" style="flex: 1; min-width: 240px;" placeholder="Ask about payment terms, termination, indemnity, dates..." required>
+                <button type="submit" id="docChatSendBtn" class="btn btn-primary">Ask Document</button>
+              </form>
+            </div>
+          </section>
+
         </div>
-      </section>
+      </div>
 
-      <!-- Results Section (hidden by default) -->
-      <div id="analysisResults" style="display: none;" class="flex flex-col gap-6">
-
-        <!-- 5a. Document Information Card -->
-        <div class="card">
+      <!-- PANEL 2: COMPARE DOCUMENTS -->
+      <div id="panelCompare" role="tabpanel" aria-labelledby="tabCompareBtn" hidden>
+        <section class="card mb-6">
           <div class="card-header">
-            <h2 class="card-title">Document Information</h2>
-            <span class="badge badge-success">Analyzed</span>
+            <h2 class="card-title">Compare Two Document Versions</h2>
+            <span class="badge badge-default">PDF, DOCX, TXT</span>
           </div>
           <div class="card-body">
-            <div class="meta-grid">
-              <div class="meta-item">
-                <span class="meta-label">Document Name</span>
-                <span id="docName" class="meta-value truncate text-base">—</span>
+            <form id="compareForm">
+              <div class="grid-2 mb-4">
+                <div class="form-group mb-0">
+                  <label for="compareOriginalFile" class="form-label">Original Document <span class="required">*</span></label>
+                  <input type="file" id="compareOriginalFile" accept=".pdf,.docx,.txt" class="form-control" required>
+                </div>
+                <div class="form-group mb-0">
+                  <label for="compareRevisedFile" class="form-label">Revised / Second Document <span class="required">*</span></label>
+                  <input type="file" id="compareRevisedFile" accept=".pdf,.docx,.txt" class="form-control" required>
+                </div>
               </div>
-              <div class="meta-item">
-                <span class="meta-label">Page Count</span>
-                <span id="docPages" class="meta-value text-base">—</span>
+              <div class="flex items-center justify-between flex-wrap gap-3">
+                <span class="text-xs text-muted">Normalizes text, aligns clauses, highlights diffs, and surfaces financial, date, and risk shifts.</span>
+                <button type="submit" id="compareSubmitBtn" class="btn btn-primary">Compare Documents</button>
               </div>
-              <div class="meta-item">
-                <span class="meta-label">Processing Status</span>
-                <span class="meta-value text-base text-success">Completed</span>
-              </div>
-              <div class="meta-item">
-                <span class="meta-label">File Type</span>
-                <span class="meta-value text-base">PDF</span>
+            </form>
+            <div id="compareError" class="alert alert-danger mt-4" style="display: none;" role="alert">
+              <div class="alert-content">
+                <div class="alert-title">Comparison Error</div>
+                <div id="compareErrorText"></div>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- 5b. Document Summary Card -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">Document Summary</h2>
-          </div>
-          <div class="card-body">
-            <div id="docSummary" class="text-base" style="line-height: 1.7; color: var(--text);">
-              <!-- Injected by JavaScript -->
+        <div id="compareResults" style="display: none;" class="flex flex-col gap-6">
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Comparison Summary</h2>
+              <span id="compareFileMeta" class="badge badge-info"></span>
             </div>
-          </div>
-        </div>
-
-        <!-- 5c. Important Clauses Card -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">Important Clauses</h2>
-            <span id="clausesCountBadge" class="badge badge-primary">0 Clauses</span>
-          </div>
-          <div class="card-body">
-            <div id="clausesList" class="clause-list">
-              <!-- Injected by JavaScript -->
+            <div class="card-body">
+              <div id="compareSummaryList" class="mb-4"></div>
+              <div id="compareDeltaGrid" class="grid-2"></div>
             </div>
-          </div>
-        </div>
+          </section>
 
-        <!-- 5d. Extracted Information / Metadata Card -->
-        <div id="metadataCard" class="card">
-          <div class="card-header">
-            <h2 class="card-title">Extracted Information</h2>
-          </div>
-          <div class="card-body">
-            <div id="docMetadata">
-              <!-- Injected by JavaScript -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Side-by-Side Clause Changes</h2>
             </div>
-          </div>
+            <div class="card-body">
+              <div id="compareClausesDiff"></div>
+            </div>
+          </section>
         </div>
-
       </div>
 
     </div>
@@ -238,37 +358,23 @@
   <footer class="footer">
     <div class="container">
       <div class="disclaimer-box mb-4">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10"/>
-          <line x1="12" y1="16" x2="12" y2="12"/>
-          <line x1="12" y1="8" x2="12.01" y2="8"/>
-        </svg>
         <div>
-          LawBot 2.0 provides AI-generated legal information for educational and informational purposes and is not a substitute for advice from a qualified legal professional.
+          LawBot 2.0 provides AI-generated legal document intelligence for informational purposes only and is not a substitute for advice from a qualified advocate.
         </div>
       </div>
-
       <div class="footer-inner">
-        <div class="footer-copy">
-          &copy; 2025 LawBot 2.0 &bull; AI-Powered Legal Assistance
-        </div>
+        <div class="footer-copy">&copy; 2026 LawBot 2.0 &bull; AI-Powered Legal Assistance</div>
         <div class="footer-links">
-          <a href="index.html">Dashboard</a>
-          &bull;
-          <a href="legal-qa.html">Ask LawBot</a>
-          &bull;
-          <a href="document-analysis.html">Document Analysis</a>
-          &bull;
-          <a href="lawyer-connect.html">Lawyer Connect</a>
-          &bull;
+          <a href="index.html">Dashboard</a> &bull;
+          <a href="legal-qa.html">Ask LawBot</a> &bull;
+          <a href="document-analysis.html">Document Analysis</a> &bull;
+          <a href="lawyer-connect.html">Lawyer Connect</a> &bull;
           <a href="evaluation.html">Evaluation</a>
         </div>
       </div>
     </div>
   </footer>
 
-  <!-- Scripts -->
   <script src="lawlens.js"></script>
-
 </body>
 </html>

@@ -55,6 +55,40 @@ def init_db():
         )
     """)
 
+    # Document analysis sessions (no raw binary files stored)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS document_analyses (
+            id TEXT PRIMARY KEY,
+            filename TEXT NOT NULL,
+            file_type TEXT NOT NULL,
+            file_size_bytes INTEGER NOT NULL,
+            page_count INTEGER NOT NULL,
+            ocr_used INTEGER NOT NULL DEFAULT 0,
+            ocr_pages_json TEXT NOT NULL DEFAULT '[]',
+            warnings_json TEXT NOT NULL DEFAULT '[]',
+            summary_json TEXT NOT NULL DEFAULT '{}',
+            clauses_json TEXT NOT NULL DEFAULT '[]',
+            risks_json TEXT NOT NULL DEFAULT '[]',
+            chunks_json TEXT NOT NULL DEFAULT '[]',
+            pages_json TEXT NOT NULL DEFAULT '[]',
+            llm_used INTEGER NOT NULL DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    # Document-specific conversation history
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS document_chat_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            document_id TEXT NOT NULL,
+            role TEXT NOT NULL,
+            content TEXT NOT NULL,
+            citations_json TEXT NOT NULL DEFAULT '[]',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (document_id) REFERENCES document_analyses(id) ON DELETE CASCADE
+        )
+    """)
+
     # Seed lawyers if table is empty
     cursor.execute("SELECT COUNT(*) FROM lawyers")
     count = cursor.fetchone()[0]
